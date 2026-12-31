@@ -15,7 +15,17 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
 <div id="menu"><h1>نبرد انبار</h1><span id="msg">چپ صفحه: حرکت — راست صفحه: چرخش دوربین</span><button id="go">نقشهٔ انبار</button><button id="go2">نقشهٔ جنگل</button></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
+<script>
+window.__gameBootError=function(message){var m=document.getElementById('msg');if(m)m.textContent='خطای JavaScript: '+message;var menu=document.getElementById('menu');if(menu)menu.style.display='flex';};
+window.addEventListener('error',function(e){window.__gameBootError(e.message||'خطای بارگذاری بازی');});
+window.__mapFallback=function(map){if(typeof window.__startMap==='function')window.__startMap(map);else window.__gameBootError('موتور بازی آماده نشده؛ احتمالاً فایل Three.js بارگذاری نشده است.');};
+document.addEventListener('DOMContentLoaded',function(){
+ var a=document.getElementById('go'),b=document.getElementById('go2');
+ if(a)a.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(0);});
+ if(b)b.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(1);});
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js" onerror="window.__gameBootError('بارگذاری Three.js از اینترنت ناموفق بود')"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
@@ -154,6 +164,7 @@ function update(dt){
 function start(m){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];mapId=m;load(m);
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}catch(err){$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 $('go').onclick=e=>{e.preventDefault();start(0)};$('go2').onclick=e=>{e.preventDefault();start(1)};
+window.__startMap=start;
 const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
  if(id==='rel')return doReload();
