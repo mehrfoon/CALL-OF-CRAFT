@@ -156,12 +156,17 @@ function buildGun(i,g){const L=W[i].len,fur=i==0||i==2?gwood:poly;if(i===4){tube
  else side([[-.13,.065],[-.1,.065],[-.11,.095],[-.125,.095]],.022,steel,g);
 }
 const gun=new T.Group();cam.add(gun);gun.position.set(.22,-.22,-.5);
+knifeGroup=new T.Group();cam.add(knifeGroup);knifeGroup.position.set(.25,-.25,-.48);knifeGroup.visible=false;
+const knifeHandle=mesh(new T.BoxGeometry(.055,.07,.2),gwood,0,-.015,0,knifeGroup);knifeHandle.rotation.x=-.2;
+const knifeBlade=mesh(new T.ConeGeometry(.045,.34,4),steel,0,.12,-.13,knifeGroup);knifeBlade.rotation.x=Math.PI/2;
 const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible=false;
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
  return g});
-let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],lootTarget=null,aiClock=0;
-function equip(i){if(gameMode==='battle-royale'&&!inventory.includes(i))return;wi=i;reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix();if($('slotText'))$('slotText').textContent=inventory.map((v,k)=>v===null?(k+1)+': خالی':(k+1)+': '+W[v].n).join(' | ')}
+let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],teamInventory=[0,null],activeSlot=0,lootTarget=null,aiClock=0,knifeGroup=null,knifeCooldown=0;
+function updateSlotText(){if(!$('slotText'))return;const inv=gameMode==='battle-royale'?inventory:teamInventory;$('slotText').textContent=(activeSlot===0?'▶ ':'')+'۱: '+(inv[0]===null?'خالی':W[inv[0]].n)+'  |  '+(activeSlot===1?'▶ ':'')+'۲: '+(inv[1]===null?'خالی':W[inv[1]].n)+'  |  '+(activeSlot===2?'▶ ':'')+'چاقو'}
+function equip(i){const inv=gameMode==='battle-royale'?inventory:teamInventory;if(!inv.includes(i))return;wi=i;activeSlot=inv.indexOf(i);reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);if(knifeGroup)knifeGroup.visible=false;flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix();updateSlotText()}
+function equipKnife(){activeSlot=2;models.forEach(g=>g.visible=false);if(knifeGroup)knifeGroup.visible=true;reload=0;cam.fov=72;cam.updateProjectionMatrix();updateSlotText()}
 const teamLooks=[
  {armor:'#344f68',helmet:'#293d50',pack:'#263746',mark:'#58b7ff'},
  {armor:'#47617a',helmet:'#172b3d',pack:'#30465a',mark:'#8ad2ff'},
@@ -205,7 +210,7 @@ function soldier(x,z,ally){
  const mf=mesh(new T.SphereGeometry(.09,8,8),flashM,.14,1.25,ally?.85:1.2,g);mf.visible=false;
  if(ally)mesh(new T.ConeGeometry(.12,.22,4),tag,0,2.3,0,g).rotation.x=Math.PI;
  g.position.set(x,0,z);sc.add(g);
- g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0,operator:Math.floor(R()*6),team:ally?'blue':'red'};
+ g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0,operator:Math.floor(R()*6),team:ally?'blue':'red',weapon:ally?Math.floor(R()*4):Math.floor(R()*4)};
  (ally?allies:foes).push(g);
 }
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
@@ -219,18 +224,18 @@ function spawn(){
  for(let i=0;i<7;i++)put(-16,-16,14,false);
 }
 let ac;function bang(v){if(!ac)return;const n=ac.sampleRate*.15,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
-function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent=gameMode==='battle-royale'?'بازیکنان باقی‌مانده: '+fa(foes.length+allies.length+1)+' | گروه: '+fa(squadSize):'موج '+fa(wave)+' | امتیاز '+fa(score)+' | تیم شما '+fa(allies.length+1)+'/۷ | دشمن '+fa(foes.length)+'/۷';$('am').textContent=W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
+function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent=gameMode==='battle-royale'?'بازیکنان باقی‌مانده: '+fa(foes.length+allies.length+1)+' | گروه: '+fa(squadSize):'موج '+fa(wave)+' | امتیاز '+fa(score)+' | تیم شما '+fa(allies.length+1)+'/۷ | دشمن '+fa(foes.length)+'/۷';$('am').textContent=activeSlot===2?'چاقو':W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
 const ray=new T.Raycaster();
 function doReload(){if(ammo[wi]<W[wi].mag&&reload<=0)reload=W[wi].rl}
 function kill(list,o){sc.remove(o);list.splice(list.indexOf(o),1)}
-function shoot(){const w=W[wi];
+function shoot(){if(activeSlot===2){if(knifeCooldown>0)return;knifeCooldown=.48;let target=null,bd=2.65;for(const f of foes){const dx=f.position.x-cam.position.x,dz=f.position.z-cam.position.z,d=Math.hypot(dx,dz),facing=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/Math.max(.01,d);if(d<bd&&facing>.15){bd=d;target=f}}if(target){target.userData.hp-=58;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100}}return}const w=W[wi];
  if(cool>0||reload>0)return;if(!ammo[wi])return doReload();
  ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45);flash.visible=true;gun.position.z=-.42;sc.updateMatrixWorld();
  for(let i=0;i<w.p;i++){ray.setFromCamera({x:(R()-.5)*w.sp,y:(R()-.5)*w.sp},cam);
   const hit=ray.intersectObjects([...walls,...foes],true)[0];if(!hit)continue;
   let o=hit.object;while(o&&!foes.includes(o))o=o.parent;
   if(o){o.userData.hp-=w.dmg*(hit.object.userData.head?3:1);$('x').style.background='#f33';setTimeout(()=>$('x').style.background='#3f8',90);
-   if(o.userData.hp<=0){kill(foes,o);score+=hit.object.userData.head?150:100}}
+   if(o.userData.hp<=0){if(gameMode==='team')createLoot(o.position.x,o.position.z,o.userData.weapon);kill(foes,o);score+=hit.object.userData.head?150:100}}
   else{const s=box(.07,.07,.07,flashM,hit.point.x,hit.point.y,hit.point.z,sc);setTimeout(()=>sc.remove(s),120)}}
  pitch+=w.k;
 }
@@ -277,6 +282,7 @@ function think(f,ally,dt){
     best.userData.hp-=ally?24:20;
     if(best.userData.hp<=0){
      if(!ally)allyRespawns.push({x:best.position.x,z:best.position.z,at:t+4});
+     if(gameMode==='team'&&ally)createLoot(best.position.x,best.position.z,best.userData.weapon);
      kill(ally?foes:allies,best);
      if(ally)score+=100;
     }
@@ -299,7 +305,7 @@ function update(dt){
  vy-=14*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
  eye+=((slide>0?.85:1.65)-eye)*.25;p.y=eye+jy+(jy||slide>0?0:Math.sin(t*10)*.04*Math.hypot(mx,my));
  gun.position.z+=(-.5-gun.position.z)*.2;gun.rotation.x=reload>0?-.7:0;
- aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if(gameMode==='battle-royale'&&brPhase==='ground')updateLoot();
+ aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if((gameMode==='battle-royale'&&brPhase==='ground')||gameMode==='team')updateLoot();if(knifeCooldown>0)knifeCooldown-=dt;
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
  if(!foes.length){if(gameMode==='battle-royale'){run=false;firing=false;$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex'}else{hp=Math.min(100,hp+25);spawn()}}
@@ -314,13 +320,13 @@ function spawnBattleRoyale(){const mates=squadSize-1;for(let i=0;i<mates;i++)put
 function startBattle(n){squadSize=n;$('modePanel').style.display='none';$('squadPanel').style.display='none';start(0)}
 function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly][type];const base=mesh(new T.BoxGeometry(.65,.13,.18),mat,0,.28,0,g);base.rotation.y=R()*Math.PI;const barrel=mesh(new T.CylinderGeometry(.035,.035,.65,8),steel,0,.32,-.38,g);barrel.rotation.x=Math.PI/2;g.position.set(x,.05,z);sc.add(g);loot.push({group:g,type,x,z})}
 function updateLoot(){let best=null,bd=2.8;for(const q of loot){const d=Math.hypot(q.x-cam.position.x,q.z-cam.position.z);if(d<bd){bd=d;best=q}}lootTarget=best;$('pick').style.display=best?'block':'none';if(best)$('pick').textContent='برداشتن '+W[best.type].n}
-function pickLoot(){if(!lootTarget)return;const type=lootTarget.type;inventory[1]=type;ammo[type]=W[type].mag;equip(type);sc.remove(lootTarget.group);loot=loot.filter(q=>q!==lootTarget);lootTarget=null;$('pick').style.display='none'}
-function switchSlot(){if(gameMode!=='battle-royale'){equip((wi+1)%4);return}const next=inventory[0]===wi?inventory[1]:inventory[0];if(next!==null)equip(next)}
+function pickLoot(){if(!lootTarget)return;const type=lootTarget.type;const inv=gameMode==='battle-royale'?inventory:teamInventory;let slot=inv[0]===null?0:inv[1]===null?1:1;inv[slot]=type;ammo[type]=W[type].mag;if(gameMode==='battle-royale'||gameMode==='team')equip(type);sc.remove(lootTarget.group);loot=loot.filter(q=>q!==lootTarget);lootTarget=null;$('pick').style.display='none';updateSlotText()}
+function switchSlot(){const inv=gameMode==='battle-royale'?inventory:teamInventory;for(let n=1;n<=3;n++){const candidate=(activeSlot+n)%3;if(candidate===2){equipKnife();return}if(inv[candidate]!==null){equip(inv[candidate]);return}}}
 async function start(m){try{
  if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}
  run=false;firing=false;
  [...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;
- jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;inventory=[4,null];equip(gameMode==='battle-royale'?4:0);
+ jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;inventory=[4,null];teamInventory=[0,null];activeSlot=0;if(gameMode==='battle-royale')equip(4);else equip(0);$('slotHud').style.display='block';updateSlotText();
  $('msg').textContent=gameMode==='team'?'در حال بارگذاری نقشه مولتی‌پلیر...':'در حال آماده‌سازی...';
  if(gameMode==='team')await loadMultiplayerMap();else load(m);
  if(gameMode==='battle-royale'){startPlane();$('menu').style.display='none';return}
