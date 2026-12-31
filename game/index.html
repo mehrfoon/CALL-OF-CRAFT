@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded',function(){
  if(b)b.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(1);});
 });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js" onerror="window.__gameBootError('بارگذاری Three.js از اینترنت ناموفق بود')"></script>
+<script src="./three.min.js" onerror="window.__gameBootError('فایل محلی موتور Three.js بارگذاری نشد')"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
