@@ -158,7 +158,35 @@ function buildGun(i,g){const L=W[i].len,fur=i==0||i==2?gwood:poly;if(i===4){tube
 const gun=new T.Group();cam.add(gun);gun.position.set(.22,-.22,-.5);
 knifeGroup=new T.Group();cam.add(knifeGroup);knifeGroup.position.set(.25,-.25,-.48);knifeGroup.visible=false;
 const knifeHandle=mesh(new T.BoxGeometry(.055,.07,.2),gwood,0,-.015,0,knifeGroup);knifeHandle.rotation.x=-.2;
-const knifeBlade=mesh(new T.ConeGeometry(.045,.34,4),steel,0,.12,-.13,knifeGroup);knifeBlade.rotation.x=Math.PI/2;const playerClothColors=[0x345a86,0x465c43,0x56633a,0x8a6840];function applyPlayerSkin(){blue.color.setHex(playerClothColors[loadout.skin]||playerClothColors[0]);}applyPlayerSkin();const chuteGroup=new T.Group();cam.add(chuteGroup);chuteGroup.position.set(0,2.5,-1.1);chuteGroup.visible=false;let chuteOpen=false;const chuteM=new T.MeshStandardMaterial({color:0x2877c7,side:T.DoubleSide,roughness:.8});const chuteCanopy=mesh(new T.SphereGeometry(2.2,20,10,0,Math.PI*2,0,Math.PI/2),chuteM,0,0,0,chuteGroup);chuteCanopy.scale.y=.75;for(let i=0;i<8;i++){const a=i*Math.PI/4;const line=mesh(new T.CylinderGeometry(.012,.012,2.6,5),col('#dddddd'),Math.cos(a)*1.5,-1.25,Math.sin(a)*1.5,chuteGroup);line.rotation.z=Math.cos(a)*.45;line.rotation.x=Math.sin(a)*.45;}
+const knifeBlade=mesh(new T.ConeGeometry(.045,.34,4),steel,0,.12,-.13,knifeGroup);knifeBlade.rotation.x=Math.PI/2;
+// Detailed first-person operator sleeves, gloves and tactical wrist gear.
+// These are smooth, rounded meshes rather than block-shaped placeholder parts.
+const operatorArmGroup=new T.Group();cam.add(operatorArmGroup);
+const operatorPalettes=[
+ {fabric:0x263f5c,trim:0x47739a,glove:0x202a32,metal:0x9ba8b0,patch:0x75bfff},
+ {fabric:0x35483a,trim:0x647b52,glove:0x242b25,metal:0x89917d,patch:0xb6c28b},
+ {fabric:0x505a32,trim:0x7c864a,glove:0x282b22,metal:0x8d9273,patch:0xc0b76a},
+ {fabric:0x66503a,trim:0x9a7950,glove:0x302920,metal:0x9b8c72,patch:0xe0b77c}
+];
+const armMeshes=[];
+function makeArm(side){
+ const g=new T.Group();operatorArmGroup.add(g);g.position.set(side*.34,-.34,-.42);
+ const sleeveMat=new T.MeshStandardMaterial({color:0x263f5c,roughness:.92});
+ const trimMat=new T.MeshStandardMaterial({color:0x47739a,roughness:.82});
+ const gloveMat=new T.MeshStandardMaterial({color:0x202a32,roughness:.88});
+ const cuffMat=new T.MeshStandardMaterial({color:0x9ba8b0,metalness:.35,roughness:.55});
+ const sleeve=mesh(new T.CylinderGeometry(.105,.145,.48,20,1),sleeveMat,0,0,0,g);sleeve.rotation.z=side*.72;
+ const elbow=mesh(new T.SphereGeometry(.115,18,14),sleeveMat,-side*.12,-.19,.01,g);elbow.scale.set(1,.9,1);
+ const cuff=mesh(new T.CylinderGeometry(.105,.11,.09,20),trimMat,-side*.22,-.29,.015,g);cuff.rotation.z=side*.72;
+ const glove=mesh(new T.SphereGeometry(.105,20,16),gloveMat,-side*.26,-.37,-.02,g);glove.scale.set(1.15,.72,1.28);
+ const knuckle=mesh(new T.SphereGeometry(.075,16,12),gloveMat,-side*.29,-.39,.055,g);knuckle.scale.set(1.25,.55,.7);
+ const wrist=mesh(new T.CylinderGeometry(.12,.12,.055,20),cuffMat,-side*.22,-.31,.015,g);wrist.rotation.z=side*.72;
+ const patch=mesh(new T.BoxGeometry(.095,.13,.018),trimMat,side*.035,.08,.105,g);patch.rotation.z=side*.2;
+ armMeshes.push({sleeveMat,trimMat,gloveMat,cuffMat,patch});
+}
+makeArm(-1);makeArm(1);operatorArmGroup.position.set(0,-.01,0);
+function applyPlayerSkin(){const p=operatorPalettes[loadout.skin]||operatorPalettes[0];for(const a of armMeshes){a.sleeveMat.color.setHex(p.fabric);a.trimMat.color.setHex(p.trim);a.gloveMat.color.setHex(p.glove);a.cuffMat.color.setHex(p.metal);a.patch.material.color.setHex(p.patch)}blue.color.setHex(p.trim);}
+applyPlayerSkin();const chuteGroup=new T.Group();cam.add(chuteGroup);chuteGroup.position.set(0,2.5,-1.1);chuteGroup.visible=false;let chuteOpen=false;const chuteM=new T.MeshStandardMaterial({color:0x2877c7,side:T.DoubleSide,roughness:.8});const chuteCanopy=mesh(new T.SphereGeometry(2.2,20,10,0,Math.PI*2,0,Math.PI/2),chuteM,0,0,0,chuteGroup);chuteCanopy.scale.y=.75;for(let i=0;i<8;i++){const a=i*Math.PI/4;const line=mesh(new T.CylinderGeometry(.012,.012,2.6,5),col('#dddddd'),Math.cos(a)*1.5,-1.25,Math.sin(a)*1.5,chuteGroup);line.rotation.z=Math.cos(a)*.45;line.rotation.x=Math.sin(a)*.45;}
 const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible=false;
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
