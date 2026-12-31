@@ -9,10 +9,10 @@
         if(api.socket){try{api.socket.close()}catch(e){}}
         const ws=new WebSocket('ws://'+(clean.includes(':')?clean:clean+':8765'));
         api.socket=ws;let settled=false;
-        ws.onopen=()=>{api.connected=true;api.hostAddress=clean;status('به اتاق متصل شدی');if(!settled){settled=true;resolve(true)}};
+        ws.onopen=()=>{api.connected=true;api.hostAddress=clean;status('دریافت شناسه اتاق...')};
         ws.onmessage=e=>{
           let packet;try{packet=JSON.parse(e.data)}catch(err){return}
-          if(packet.type==='welcome'){api.id=packet.id;return}
+          if(packet.type==='welcome'){api.id=packet.id;status('به اتاق متصل شدی');if(!settled){settled=true;resolve(true)}return}
           if(packet.type==='relay'&&packet.from!==api.id&&api.onPacket)api.onPacket(packet.from,packet.data);
           if(packet.type==='peer-count')status('بازیکنان متصل: '+packet.count+'/۸');
           if(packet.type==='peer-left'&&api.onPacket)api.onPacket(packet.id,{type:'left'});
