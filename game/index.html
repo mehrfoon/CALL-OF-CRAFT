@@ -11,7 +11,7 @@ div{position:fixed;text-shadow:0 1px 3px #000}
 #hurt{inset:0;background:#f00;opacity:0;pointer-events:none}
 #menu{inset:0;background:linear-gradient(145deg,#07111fee,#101c2bee 55%,#24170fee);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:16px 12px 28px;box-sizing:border-box;font-size:20px;gap:10px}#menu h1{margin:8px 0;color:#f4c45e}#menu button{font-size:17px;padding:9px 22px;min-height:42px}#loadoutPanel{position:static!important;display:none;max-width:94vw;width:min(440px,94vw);box-sizing:border-box;background:#101923ef;border:1px solid #ffffff30;border-radius:18px;padding:14px;gap:10px;align-items:center}#loadoutPanel label{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:15px;gap:8px}#loadoutPanel select{max-width:58%;font-size:15px;padding:8px;border-radius:8px;background:#26394b;color:white;border:1px solid #789}#modePanel,#settingsPanel{position:static!important;display:none;max-width:94vw;width:min(440px,94vw);box-sizing:border-box;background:#101923ef;border:1px solid #ffffff30;border-radius:18px;padding:14px;gap:10px;align-items:center}#settingsPanel label{display:flex;justify-content:space-between;width:100%;font-size:15px}#planeHud{display:none;position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:40;background:#071523e8;border:1px solid #e8b85c;border-radius:16px;padding:12px 18px;text-align:center}#pick{display:none;position:fixed;left:50%;bottom:25%;transform:translateX(-50%);z-index:50;background:#f0b84c;color:#161616;font-weight:bold;padding:12px 22px}#slotHud{display:none;position:fixed;left:12px;bottom:12px;z-index:20;background:#08131dcc;border:1px solid #ffffff55;border-radius:12px;padding:8px 12px;font-size:14px}
 button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#ffcb2f;pointer-events:auto;touch-action:manipulation;cursor:pointer}#menu{z-index:1000;pointer-events:auto}#menu button{position:relative;z-index:1001;pointer-events:auto;touch-action:manipulation;min-width:190px;min-height:48px}#modePanel{position:static!important;z-index:1002}
-<style>
+
 #menu.menuRoot{inset:0;z-index:1000;display:block;overflow:auto;padding:0;background:#070b12;color:#f4f3ee;font-family:Arial,sans-serif;direction:ltr;text-shadow:none}
 #menu button{font-family:inherit;min-width:0;min-height:0;border:0;border-radius:0;padding:0;background:none;color:inherit;font-size:inherit}
 .entryGate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 68% 60%,#6c3b1d 0,#1b2028 36%,#080d15 72%);isolation:isolate}
@@ -96,7 +96,14 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
  #menu .profileChip{left:10px;bottom:48px}
  #menu .lobbyStats{top:62px;left:10px}
 }
-</style></style>
+
+/* Entry screen layout and touch-safe start action */
+#menu #entryGate{display:flex;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;flex-direction:column;gap:0;padding:24px;box-sizing:border-box;text-align:center;pointer-events:auto}
+#menu #entryGate .gateBrand{position:relative;z-index:2;display:block;width:100%;font-size:clamp(38px,8vw,82px);line-height:1.05;letter-spacing:clamp(1px,.5vw,5px);margin:0 0 12px;white-space:nowrap}
+#menu #entryGate .gateSub{position:relative;z-index:2;margin:0 0 30px;font-size:clamp(8px,1.2vw,12px);letter-spacing:clamp(2px,.45vw,5px)}
+#menu #enterLobby{position:relative!important;z-index:50!important;display:block!important;flex:0 0 auto;width:min(340px,78vw);min-width:0!important;min-height:64px!important;height:64px;padding:0 22px!important;margin:0!important;border:1px solid #ffdc8c!important;border-radius:7px!important;background:linear-gradient(110deg,#f6c15a,#bd7622)!important;color:#17120c!important;font-size:clamp(18px,2.2vw,26px)!important;font-weight:900!important;letter-spacing:2px!important;line-height:1!important;box-shadow:0 8px 28px #0008,0 0 22px #e99a3330;pointer-events:auto!important;touch-action:manipulation}
+#menu #entryGate .gateFoot{z-index:2;bottom:22px}
+</style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
 <div id="menu" class="menuRoot">
@@ -122,6 +129,8 @@ window.addEventListener('error',function(e){window.__gameBootError(e.message||'�
 window.__mapFallback=function(map){if(typeof window.__startMap==='function')window.__startMap(map);else window.__gameBootError('موتور بازی آماده نشده؛ احتمالاً فایل Three.js بارگذاری نشده است.');};
 document.addEventListener('DOMContentLoaded',function(){
  var a=document.getElementById('go'),b=document.getElementById('go2');
+ var start=document.getElementById('enterLobby');
+ if(start)start.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var gate=document.getElementById('entryGate'),lobby=document.getElementById('lobby');if(gate)gate.style.display='none';if(lobby)lobby.style.display='block';if(typeof requestLandscape==='function')requestLandscape();if(typeof renderProfile==='function')renderProfile();if(window.lobbyOperator)window.lobbyOperator.visible=true;},{capture:true});
  if(a)a.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(0);});
  if(b)b.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(1);});
 });
