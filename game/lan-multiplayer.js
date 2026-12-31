@@ -1,5 +1,5 @@
 (function(){
-  const api={socket:null,id:null,hostAddress:null,connected:false,onPacket:null,onStatus:null};
+  const api={socket:null,id:null,team:0,hostAddress:null,connected:false,onPacket:null,onStatus:null};
   function status(text){if(api.onStatus)api.onStatus(text);}
   function connect(address){
     return new Promise((resolve,reject)=>{
@@ -12,7 +12,7 @@
         ws.onopen=()=>{api.connected=true;api.hostAddress=clean;status('دریافت شناسه اتاق...')};
         ws.onmessage=e=>{
           let packet;try{packet=JSON.parse(e.data)}catch(err){return}
-          if(packet.type==='welcome'){api.id=packet.id;status('به اتاق متصل شدی');if(!settled){settled=true;resolve(true)}return}
+          if(packet.type==='welcome'){api.id=packet.id;api.team=Number(packet.team)||0;status('به اتاق متصل شدی');if(!settled){settled=true;resolve(true)}return}
           if(packet.type==='relay'&&packet.from!==api.id&&api.onPacket)api.onPacket(packet.from,packet.data);
           if(packet.type==='peer-count')status('بازیکنان متصل: '+packet.count+'/۸');
           if(packet.type==='peer-left'&&api.onPacket)api.onPacket(packet.id,{type:'left'});
@@ -33,6 +33,7 @@
   api.send=function(data){if(api.socket&&api.socket.readyState===WebSocket.OPEN)api.socket.send(JSON.stringify(data))};
   api.close=function(){if(api.socket){api.socket.close();api.socket=null}api.connected=false};
   api.getId=function(){return api.id};
+  api.getTeam=function(){return api.team};
   api.isConnected=function(){return api.connected};
   window.COC_LAN=api;
 })();
