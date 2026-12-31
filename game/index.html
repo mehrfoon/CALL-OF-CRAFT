@@ -14,7 +14,7 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 </style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
-<div id="menu"><h1>نبرد انبار</h1><span id="msg">چپ صفحه: حرکت — راست صفحه: چرخش دوربین</span><button id="go" type="button" onclick="window.__mapFallback(0)">نقشهٔ انبار</button><button id="go2" type="button" onclick="window.__mapFallback(1)">نقشهٔ جنگل</button></div>
+<div id="menu"><h1>CALL OF CRAFT</h1><span id="msg">حالت بازی را انتخاب کن</span><button id="go" type="button" onclick="window.__mapFallback(0)">تیمی آفلاین — انبار</button><button id="go2" type="button" onclick="window.__mapFallback(1)">تیمی آفلاین — جنگل</button><button id="brOpen" type="button">بتل رویال</button><button id="mpOpen" type="button">مولتی‌پلیر آنلاین</button><div id="modePanel" style="display:none;max-width:92vw;text-align:center;gap:10px;flex-direction:column;align-items:center"><b id="modeTitle"></b><span id="modeDesc"></span><button id="brWarehouse" type="button" style="display:none">بتل رویال — انبار</button><button id="brForest" type="button" style="display:none">بتل رویال — جنگل</button><button id="mpClose" type="button">بازگشت</button></div></div>
 <script>
 window.__gameBootError=function(message){var m=document.getElementById('msg');if(m)m.textContent='خطای JavaScript: '+message;var menu=document.getElementById('menu');if(menu)menu.style.display='flex';};
 window.addEventListener('error',function(e){window.__gameBootError(e.message||'خطای بارگذاری بازی');});
@@ -127,7 +127,7 @@ const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
  return g});
-let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;
+let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;
 function equip(i){wi=i;reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix()}
 const teamLooks=[
  {armor:'#344f68',helmet:'#293d50',pack:'#263746',mark:'#58b7ff'},
@@ -180,6 +180,10 @@ function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
 function put(cx,cz,r,ally){let x,z,n=0;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>31||Math.abs(z)>31)&&n++<200);soldier(x,z,ally)}
 function spawn(){
  wave++;
+ if(gameMode==='battle-royale'){
+  while(foes.length<20)put(0,0,25,false);
+  return;
+ }
  // 7v7 team battle: the human player is one of the seven blue-team members.
  while(allies.length<6)put(cam.position.x,cam.position.z,7,true);
  for(let i=0;i<7;i++)put(-16,-16,14,false);
@@ -267,13 +271,19 @@ function update(dt){
  for(const f of[...foes])if(foes.includes(f))think(f,false,dt);
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
- if(!foes.length){hp=Math.min(100,hp+25);spawn()}
+ if(!foes.length){if(gameMode==='battle-royale'){run=false;firing=false;$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex'}else{hp=Math.min(100,hp+25);spawn()}}
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);hud();
 }
 function start(m){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];mapId=m;load(m);
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}catch(err){$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 $('go').onclick=e=>{e.preventDefault();start(0)};$('go2').onclick=e=>{e.preventDefault();start(1)};
+$('brOpen').onclick=()=>{gameMode='battle-royale';$('modePanel').style.display='flex';$('modeTitle').textContent='بتل رویال — حالت بقا';$('modeDesc').textContent='۲۰ ربات، یک بازیکن؛ آخرین بازمانده برنده است. این نسخه فعلاً آفلاین و تک‌نفره است.';$('brWarehouse').style.display='block';$('brForest').style.display='block';$('mpClose').textContent='بازگشت'};
+$('mpOpen').onclick=()=>{$('modePanel').style.display='flex';$('modeTitle').textContent='مولتی‌پلیر آنلاین';$('modeDesc').textContent='برای مسابقه آنلاین واقعی، سرور بازی و سیستم اتاق/تطبیق بازیکن لازم است. این مخزن هنوز سرور آنلاین ندارد؛ بنابراین این بخش فعلاً فعال‌سازی مسابقه جعلی نمی‌کند.';$('brWarehouse').style.display='none';$('brForest').style.display='none';$('mpClose').textContent='بازگشت'};
+$('mpClose').onclick=()=>{$('modePanel').style.display='none';$('modeTitle').textContent='';};
+$('brWarehouse').onclick=()=>{gameMode='battle-royale';$('modePanel').style.display='none';start(0)};
+$('brForest').onclick=()=>{gameMode='battle-royale';$('modePanel').style.display='none';start(1)};
+
 window.__startMap=start;
 const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
