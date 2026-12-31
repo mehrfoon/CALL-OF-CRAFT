@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.callofcraft'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.callofcraft'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '0.1.0'
+    }
+}
+
+dependencies {
+    implementation 'org.java-websocket:Java-WebSocket:1.5.7'
+}
+
+tasks.register('stageGameAssets', Copy) {
+    from '../../game'
+    into 'src/main/assets/game'
+    include '**/*'
+    exclude '**/.DS_Store'
+    doLast {
+        def page = file('src/main/assets/game/index.html')
+        if (page.exists()) {
+            page.text = page.getText('UTF-8')
+                .replace('/CALL-OF-CRAFT/game/three.min.js', './three.min.js')
+                .replace('/CALL-OF-CRAFT/game/GLTFLoader.js', './GLTFLoader.js')
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn('stageGameAssets') }
