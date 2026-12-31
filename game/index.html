@@ -9,12 +9,12 @@ div{position:fixed;text-shadow:0 1px 3px #000}
 #fire{bottom:40px;width:92px;height:92px}#rel{bottom:150px;width:58px;height:58px}
 #joy{width:100px;height:100px;border-radius:50%;border:2px solid #fff7;display:none;pointer-events:none}
 #hurt{inset:0;background:#f00;opacity:0;pointer-events:none}
-#menu{inset:0;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;gap:14px}
+#menu{inset:0;background:linear-gradient(145deg,#07111fee,#101c2bee 55%,#24170fee);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:16px 12px 28px;box-sizing:border-box;font-size:20px;gap:10px}#menu h1{margin:8px 0;color:#f4c45e}#menu button{font-size:17px;padding:9px 22px;min-height:42px}#modePanel,#settingsPanel{position:static!important;display:none;max-width:94vw;width:min(440px,94vw);box-sizing:border-box;background:#101923ef;border:1px solid #ffffff30;border-radius:18px;padding:14px;gap:10px;align-items:center}#settingsPanel label{display:flex;justify-content:space-between;width:100%;font-size:15px}#planeHud{display:none;position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:40;background:#071523e8;border:1px solid #e8b85c;border-radius:16px;padding:12px 18px;text-align:center}#pick{display:none;position:fixed;left:50%;bottom:25%;transform:translateX(-50%);z-index:50;background:#f0b84c;color:#161616;font-weight:bold;padding:12px 22px}#slotHud{display:none;position:fixed;left:12px;bottom:12px;z-index:20;background:#08131dcc;border:1px solid #ffffff55;border-radius:12px;padding:8px 12px;font-size:14px}
 button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#ffcb2f;pointer-events:auto;touch-action:manipulation;cursor:pointer}#menu{z-index:1000;pointer-events:auto}#menu button{position:relative;z-index:1001;pointer-events:auto;touch-action:manipulation;min-width:190px;min-height:48px}#modePanel{position:static!important;z-index:1002}
 </style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
-<div id="menu"><h1>CALL OF CRAFT</h1><span id="msg">حالت بازی را انتخاب کن</span><button id="go" type="button" onclick="window.__mapFallback(0)">مولتی‌پلیر تیمی — انبار</button><button id="go2" type="button" onclick="window.__mapFallback(1)">مولتی‌پلیر تیمی — جنگل</button><button id="brOpen" type="button">بتل رویال</button><button id="mpOpen" type="button">مولتی‌پلیر آنلاین</button><div id="modePanel" style="display:none;max-width:92vw;text-align:center;gap:10px;flex-direction:column;align-items:center"><b id="modeTitle"></b><span id="modeDesc"></span><button id="brWarehouse" type="button" style="display:none">بتل رویال — انبار</button><button id="brForest" type="button" style="display:none">بتل رویال — جنگل</button><button id="mpClose" type="button">بازگشت</button></div></div>
+<div id="menu"><h1>CALL OF CRAFT</h1><span id="msg">حالت بازی را انتخاب کن</span><button id="go" type="button" onclick="window.__mapFallback(0)">مولتی‌پلیر تیمی — انبار</button><button id="go2" type="button" onclick="window.__mapFallback(1)">مولتی‌پلیر تیمی — جنگل</button><button id="brOpen" type="button">بتل رویال</button><button id="settingsOpen" type="button">تنظیمات</button><button id="mpOpen" type="button">مولتی‌پلیر آنلاین</button><div id="modePanel" style="display:none;max-width:92vw;text-align:center;gap:10px;flex-direction:column;align-items:center"><b id="modeTitle"></b><span id="modeDesc"></span><button id="brWarehouse" type="button" style="display:none">بتل رویال — انبار</button><button id="brForest" type="button" style="display:none">بتل رویال — جنگل</button><button id="mpClose" type="button">بازگشت</button><div id="squadPanel" style="display:none;gap:8px;flex-direction:column;align-items:center"><b>تعداد اعضای گروه</b><span>۱۰۰ بازیکن در میدان نبرد</span><button id="soloBtn">تکی — ۱ نفر</button><button id="duoBtn">دونفره — ۲ نفر</button><button id="quadBtn">چهارنفره — ۴ نفر</button></div></div><div id="settingsPanel"><b>تنظیمات بازی</b><label>حساسیت نگاه <input id="sens" type="range" min="2" max="15" value="5"></label><label>نمایش HUD <input id="hudToggle" type="checkbox" checked></label><button id="settingsClose">ذخیره و بازگشت</button></div></div><div id="planeHud"><b>✈ هواپیمای ورود به نبرد</b><div id="planeInfo">مسیر مستقیم</div><button id="jumpPlane">پرش و فرود</button></div><button id="pick">برداشتن سلاح</button><div id="slotHud"><span id="slotText">کلت</span> <button id="slotSwitch">تعویض سلاح</button></div>
 <script>
 window.__gameBootError=function(message){var m=document.getElementById('msg');if(m)m.textContent='خطای JavaScript: '+message;var menu=document.getElementById('menu');if(menu)menu.style.display='flex';};
 window.addEventListener('error',function(e){window.__gameBootError(e.message||'خطای بارگذاری بازی');});
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="./three.min.js" onerror="window.__gameBootError('فایل محلی موتور Three.js بارگذاری نشد')"></script>
 <script src="./GLTFLoader.js" onerror="window.__gameBootError('فایل GLTFLoader بارگذاری نشد')"></script>
 <script>
-const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});
+const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});let lookSensitivity=.005,showHUD=true;
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
 document.body.prepend(ren.domElement);
@@ -138,12 +138,12 @@ function loadMultiplayerMap(){
 const W=[{n:'کلاش',mag:30,rate:.11,dmg:34,p:1,sp:.02,rl:1.6,len:.35,k:.008},
 {n:'مسلسل',mag:40,rate:.065,dmg:22,p:1,sp:.04,rl:1.3,len:.18,k:.005},
 {n:'شاتگان',mag:7,rate:.75,dmg:22,p:8,sp:.11,rl:2.2,len:.4,k:.05},
-{n:'تک‌تیرانداز',mag:5,rate:1.1,dmg:110,p:1,sp:.001,rl:2.4,len:.6,k:.06,zoom:28}];
+{n:'تک‌تیرانداز',mag:5,rate:1.1,dmg:110,p:1,sp:.001,rl:2.4,len:.6,k:.06,zoom:28},{n:'کلت',mag:15,rate:.28,dmg:24,p:1,sp:.025,rl:1.25,len:.18,k:.012}];
 const poly=col('#15171a',.55,.2),gwood=col('#7a3f16',.45),brass=col('#b08d4a',.3,.7),lens=col('#3a6ea8',.05,.6);
 function side(p,w,m,g){const s=new T.Shape();p.forEach((q,i)=>s[i?'lineTo':'moveTo'](q[0],q[1]));
  const e=new T.ExtrudeGeometry(s,{depth:w,bevelSize:.006,bevelThickness:.006,bevelSegments:2});e.translate(0,0,-w/2);e.rotateY(Math.PI/2);return mesh(e,m,0,0,0,g)}
 function tube(r,l,m,y,f,g){const o=mesh(new T.CylinderGeometry(r,r,l,16),m,0,y,-f,g);o.rotation.x=Math.PI/2;return o}
-function buildGun(i,g){const L=W[i].len,fur=i==0||i==2?gwood:poly;
+function buildGun(i,g){const L=W[i].len,fur=i==0||i==2?gwood:poly;if(i===4){tube(.018,.2,steel,.015,.18,g);box(.07,.12,.16,poly,0,-.06,.02,g);box(.06,.13,.07,gwood,0,-.13,-.02,g);return}
  side([[-.18,-.04],[.2,-.04],[.2,.045],[.15,.065],[-.14,.065],[-.18,.03]],.055,steel,g);
  side([[-.09,-.04],[-.035,-.04],[-.07,-.17],[-.125,-.16]],.036,fur,g);
  side([[-.17,.04],[-.17,-.02],[-.4,-.12],[-.42,-.1],[-.42,.025]],.045,i==1?steel:fur,g);
@@ -160,8 +160,8 @@ const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
  return g});
-let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;
-function equip(i){wi=i;reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix()}
+let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],lootTarget=null,aiClock=0;
+function equip(i){if(gameMode==='battle-royale'&&!inventory.includes(i))return;wi=i;reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix();if($('slotText'))$('slotText').textContent=inventory.map((v,k)=>v===null?(k+1)+': خالی':(k+1)+': '+W[v].n).join(' | ')}
 const teamLooks=[
  {armor:'#344f68',helmet:'#293d50',pack:'#263746',mark:'#58b7ff'},
  {armor:'#47617a',helmet:'#172b3d',pack:'#30465a',mark:'#8ad2ff'},
@@ -213,10 +213,7 @@ function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
 function put(cx,cz,r,ally){let x,z,n=0;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>31||Math.abs(z)>31)&&n++<200);soldier(x,z,ally)}
 function spawn(){
  wave++;
- if(gameMode==='battle-royale'){
-  while(foes.length<20)put(0,0,25,false);
-  return;
- }
+ if(gameMode==='battle-royale')return;
  // 7v7 team battle: the human player is one of the seven blue-team members.
  while(allies.length<6)put(cam.position.x,cam.position.z,7,true);
  for(let i=0;i<7;i++)put(-16,-16,14,false);
@@ -291,6 +288,8 @@ let frames=0,since=0,jy=0,vy=0,eye=1.65,slide=0,sdx=0,sdz=0;
 function jump(){if(!jy){vy=5;slide=0}}
 function doSlide(){if(jy||slide>0)return;const s=Math.sin(yaw),c=Math.cos(yaw),m=Math.hypot(mx,my),x=m?mx/m:0,y=m?my/m:-1;sdx=x*c+y*s;sdz=-x*s+y*c;slide=.7}
 function update(dt){
+ if(gameMode==='battle-royale'&&brPhase==='plane'){planeX+=dt*13;if(plane)plane.position.x=planeX;cam.position.set(planeX-4,24,5);yaw=-Math.PI/2;pitch=-.08;$('planeInfo').textContent='مسیر مستقیم | '+fa(Math.max(0,Math.round(34-planeX)))+' متر تا انتها';if(planeX>=34)beginDrop();return}
+ if(gameMode==='battle-royale'&&brPhase==='drop'){dropVelocity-=16*dt;cam.position.y+=dropVelocity*dt;if(cam.position.y<=1.65){cam.position.y=1.65;brPhase='ground';$('planeHud').style.display='none';spawnBattleRoyale()}}
  cool-=dt;t+=dt;if(cool<W[wi].rate-.04)flash.visible=false;
  if(reload>0){reload-=dt;if(reload<=0)ammo[wi]=W[wi].mag}
  if(firing)shoot();
@@ -300,21 +299,31 @@ function update(dt){
  vy-=14*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
  eye+=((slide>0?.85:1.65)-eye)*.25;p.y=eye+jy+(jy||slide>0?0:Math.sin(t*10)*.04*Math.hypot(mx,my));
  gun.position.z+=(-.5-gun.position.z)*.2;gun.rotation.x=reload>0?-.7:0;
- for(const f of[...allies])if(allies.includes(f))think(f,true,dt);
- for(const f of[...foes])if(foes.includes(f))think(f,false,dt);
+ aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if(gameMode==='battle-royale'&&brPhase==='ground')updateLoot();
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
  if(!foes.length){if(gameMode==='battle-royale'){run=false;firing=false;$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex'}else{hp=Math.min(100,hp+25);spawn()}}
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);hud();
 }
+function clearLoot(){for(const q of loot)sc.remove(q.group);loot=[];lootTarget=null;$('pick').style.display='none';$('slotHud').style.display='none'}
+function makePlane(){const g=new T.Group(),body=col('#dce5ed',.38,.55),navy=col('#173c60',.35,.55),orange=col('#e87527',.42,.25),glass=col('#5bb4d6',.18,.5);const f=mesh(new T.CylinderGeometry(.72,.88,10,16),body,0,0,0,g);f.rotation.z=Math.PI/2;const nose=mesh(new T.ConeGeometry(.72,2.3,16),body,6,0,0,g);nose.rotation.z=-Math.PI/2;box(3.2,.16,18,navy,0,.05,0,g);box(2.4,.12,6,orange,-3.8,.1,0,g);box(1.1,.12,4,navy,-4.8,.2,0,g);box(.18,1.8,3,orange,-4.3,.8,0,g);for(const z of[-.55,.55])mesh(new T.BoxGeometry(2.2,.65,1.3),glass,1.2,.35,z,g);g.rotation.y=-Math.PI/2;return g}
+function startPlane(){brPhase='plane';planeX=-34;plane=makePlane();plane.position.set(planeX,23,0);sc.add(plane);cam.position.set(planeX-4,24,5);yaw=-Math.PI/2;pitch=-.08;run=true;$('planeHud').style.display='block';$('jumpPlane').style.display='block'}
+function beginDrop(){if(brPhase!=='plane')return;brPhase='drop';dropVelocity=-1;if(plane){sc.remove(plane);plane=null}}
+function spawnBattleRoyale(){const mates=squadSize-1;for(let i=0;i<mates;i++)put(cam.position.x,cam.position.z,8,true);const enemies=99-mates;for(let i=0;i<enemies;i++){const a=R()*Math.PI*2,r=7+R()*31;soldier(Math.cos(a)*r,Math.sin(a)*r,false)}for(let i=0;i<26;i++){const a=R()*Math.PI*2,r=4+R()*32;createLoot(Math.cos(a)*r,Math.sin(a)*r,Math.floor(R()*4))}$('slotHud').style.display='block';$('slotText').textContent='کلت | اسلحه دوم: خالی';hud()}
+function startBattle(n){squadSize=n;$('modePanel').style.display='none';$('squadPanel').style.display='none';start(0)}
+function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly][type];const base=mesh(new T.BoxGeometry(.65,.13,.18),mat,0,.28,0,g);base.rotation.y=R()*Math.PI;const barrel=mesh(new T.CylinderGeometry(.035,.035,.65,8),steel,0,.32,-.38,g);barrel.rotation.x=Math.PI/2;g.position.set(x,.05,z);sc.add(g);loot.push({group:g,type,x,z})}
+function updateLoot(){let best=null,bd=2.8;for(const q of loot){const d=Math.hypot(q.x-cam.position.x,q.z-cam.position.z);if(d<bd){bd=d;best=q}}lootTarget=best;$('pick').style.display=best?'block':'none';if(best)$('pick').textContent='برداشتن '+W[best.type].n}
+function pickLoot(){if(!lootTarget)return;const type=lootTarget.type;inventory[1]=type;ammo[type]=W[type].mag;equip(type);sc.remove(lootTarget.group);loot=loot.filter(q=>q!==lootTarget);lootTarget=null;$('pick').style.display='none'}
+function switchSlot(){if(gameMode!=='battle-royale'){equip((wi+1)%4);return}const next=inventory[0]===wi?inventory[1]:inventory[0];if(next!==null)equip(next)}
 async function start(m){try{
  if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}
  run=false;firing=false;
- [...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];mapId=m;
- jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);
+ [...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;
+ jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;inventory=[4,null];equip(gameMode==='battle-royale'?4:0);
  $('msg').textContent=gameMode==='team'?'در حال بارگذاری نقشه مولتی‌پلیر...':'در حال آماده‌سازی...';
  if(gameMode==='team')await loadMultiplayerMap();else load(m);
+ if(gameMode==='battle-royale'){startPlane();$('menu').style.display='none';return}
  cam.position.set(0,1.65,0);
  if(!free(cam.position.x,cam.position.z,1)){
   let found=false;
@@ -327,25 +336,31 @@ async function start(m){try{
  spawn();run=true;$('menu').style.display='none';
  }catch(err){run=false;$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 $('go').onclick=e=>{e.preventDefault();gameMode='team';$('modePanel').style.display='none';start(0)};$('go2').onclick=e=>{e.preventDefault();gameMode='team';$('modePanel').style.display='none';start(1)};
-$('brOpen').onclick=()=>{gameMode='battle-royale';$('modePanel').style.display='flex';$('modeTitle').textContent='بتل رویال — حالت بقا';$('modeDesc').textContent='۲۰ ربات، یک بازیکن؛ آخرین بازمانده برنده است. این نسخه فعلاً آفلاین و تک‌نفره است.';$('brWarehouse').style.display='block';$('brForest').style.display='block';$('mpClose').textContent='بازگشت'};
+$('brOpen').onclick=()=>{gameMode='battle-royale';$('modePanel').style.display='flex';$('squadPanel').style.display='flex';$('modeTitle').textContent='بتل رویال — انتخاب گروه';$('modeDesc').textContent='گروهت را انتخاب کن؛ مجموع بازیکنان و ربات‌ها ۱۰۰ نفر است.';$('brWarehouse').style.display='none';$('brForest').style.display='none';$('mpClose').textContent='بازگشت'};
 $('mpOpen').onclick=()=>{gameMode='team';$('modePanel').style.display='flex';$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='نبرد تیمی ۷ در برابر ۷؛ شما همراه هم‌تیمی‌هایتان با تیم دشمن می‌جنگید. نقشه را انتخاب کن.';$('brWarehouse').style.display='block';$('brWarehouse').textContent='مولتی‌پلیر — انبار';$('brForest').style.display='block';$('brForest').textContent='مولتی‌پلیر — جنگل';$('mpClose').textContent='بازگشت'};
-$('mpClose').onclick=()=>{$('modePanel').style.display='none';$('modeTitle').textContent='';};
+$('mpClose').onclick=()=>{$('modePanel').style.display='none';$('squadPanel').style.display='none';$('modeTitle').textContent='';};
+$('soloBtn').onclick=()=>startBattle(1);$('duoBtn').onclick=()=>startBattle(2);$('quadBtn').onclick=()=>startBattle(4);
+$('settingsOpen').onclick=()=>{$('modePanel').style.display='none';$('settingsPanel').style.display='flex';$('sens').value=Math.round(lookSensitivity*1000);$('hudToggle').checked=showHUD};
+$('settingsClose').onclick=()=>{$('settingsPanel').style.display='none';$('menu').style.display='none';$('hud').style.display=showHUD?'flex':'none';$('fps').style.display=showHUD?'block':'none'};
+$('sens').oninput=e=>lookSensitivity=Number(e.target.value)/1000;$('hudToggle').onchange=e=>showHUD=e.target.checked;
 $('brWarehouse').onclick=()=>{const isMP=$('modeTitle').textContent==='مولتی‌پلیر تیمی';gameMode=isMP?'team':'battle-royale';$('modePanel').style.display='none';start(0)};
 $('brForest').onclick=()=>{const isMP=$('modeTitle').textContent==='مولتی‌پلیر تیمی';gameMode=isMP?'team':'battle-royale';$('modePanel').style.display='none';start(1)};
 
+$('jumpPlane').onclick=beginDrop;$('slotSwitch').onclick=switchSlot;
 window.__startMap=start;
 const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
  if(id==='rel')return doReload();
  if(id==='jump')return jump();if(id==='slide')return doSlide();
- if(id==='sw')return equip((wi+1)%W.length);
+ if(id==='sw')return switchSlot();
+ if(id==='pick')return pickLoot();
  const k=id==='fire'?'fire':e.clientX<innerWidth/2?'move':'look';
  P[e.pointerId]={k,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
  if(k==='fire')firing=true;
  if(k==='move'){joy.style.display='block';joy.style.left=e.clientX-50+'px';joy.style.top=e.clientY-50+'px'}});
 addEventListener('pointermove',e=>{const q=P[e.pointerId];if(!q)return;
  if(q.k==='move'){mx=Math.max(-1,Math.min(1,(e.clientX-q.sx)/50));my=Math.max(-1,Math.min(1,(e.clientY-q.sy)/50))}
- else{const s=cam.fov/72;yaw-=(e.clientX-q.x)*.005*s;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-q.y)*.004*s))}
+ else{const s=cam.fov/72;yaw-=(e.clientX-q.x)*lookSensitivity*s;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-q.y)*lookSensitivity*.8*s))}
  q.x=e.clientX;q.y=e.clientY});
 function up(e){const q=P[e.pointerId];if(!q)return;delete P[e.pointerId];if(q.k==='fire')firing=false;if(q.k==='move'){mx=my=0;joy.style.display='none'}}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
