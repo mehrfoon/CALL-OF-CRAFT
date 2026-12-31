@@ -129,14 +129,52 @@ const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  return g});
 let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;
 function equip(i){wi=i;reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix()}
-function soldier(x,z,ally){const g=new T.Group(),c=ally?blue:cloth;
- for(const s of[-1,1]){cyl(.13,.85,c,s*.16,.43,0,g);cyl(.085,.65,c,s*.38,1.18,.08,g).rotation.x=-.5}
- box(.56,.68,.32,c,0,1.2,0,g);box(.6,.45,.38,vest,0,1.25,0,g);
+const teamLooks=[
+ {armor:'#344f68',helmet:'#293d50',pack:'#263746',mark:'#58b7ff'},
+ {armor:'#47617a',helmet:'#172b3d',pack:'#30465a',mark:'#8ad2ff'},
+ {armor:'#263f58',helmet:'#536579',pack:'#1d3043',mark:'#65aaff'},
+ {armor:'#536b80',helmet:'#26394b',pack:'#3b4e60',mark:'#9bdcff'},
+ {armor:'#30485e',helmet:'#40596e',pack:'#1c2d3c',mark:'#7fc5ff'},
+ {armor:'#40566c',helmet:'#1e3448',pack:'#526477',mark:'#b2e2ff'}
+];
+const enemyLooks=[
+ {armor:'#744238',helmet:'#482b27',pack:'#56352e',mark:'#ff8b62'},
+ {armor:'#8a5140',helmet:'#3c2927',pack:'#684035',mark:'#ffb08c'},
+ {armor:'#63413b',helmet:'#8a5a49',pack:'#4d302b',mark:'#ff7658'},
+ {armor:'#985b46',helmet:'#54352f',pack:'#734536',mark:'#ffc09a'},
+ {armor:'#6f3935',helmet:'#392629',pack:'#522f2c',mark:'#ff9b7e'},
+ {armor:'#805047',helmet:'#5c3a34',pack:'#3d2b2b',mark:'#ffb59b'}
+];
+function soldier(x,z,ally){
+ const g=new T.Group(),look=(ally?teamLooks:enemyLooks)[Math.floor(R()*6)];
+ const uniform=col(look.armor),helmet=col(look.helmet),pack=col(look.pack),accent=col(look.mark,.65,.15);
+ for(const side of[-1,1]){
+  cyl(.13,.85,uniform,side*.16,.43,0,g);
+  cyl(.085,.65,uniform,side*.38,1.18,.08,g).rotation.x=-.5;
+  // Distinct shoulder armor and knee pads.
+  box(.22,.2,.25,accent,side*.34,1.38,.02,g);
+  box(.2,.13,.22,vest,side*.16,.34,.04,g);
+ }
+ box(.56,.68,.32,uniform,0,1.2,0,g);
+ box(.6,.45,.38,vest,0,1.25,0,g);
+ // Chest rig, radio pouch and a team-colored shoulder stripe.
+ box(.44,.3,.08,pack,0,1.3,.205,g);
+ for(let p=0;p<3;p++)box(.09,.13,.055,accent,-.15+p*.15,1.29,.26,g);
  mesh(new T.SphereGeometry(.18,16,12),skin,0,1.72,0,g).userData.head=true;
- mesh(new T.SphereGeometry(.21,16,8,0,7,0,1.6),vest,0,1.76,0,g);
+ // Helmet silhouette varies subtly between operators.
+ const hat=mesh(new T.SphereGeometry(.225,12,8),helmet,0,1.82,0,g);
+ hat.scale.set(1.12,.58,1.08);
+ box(.34,.055,.26,accent,0,1.78,.14,g);
+ // Backpack and antenna distinguish the rear silhouette.
+ box(.3,.43,.18,pack,0,1.25,-.25,g);
+ cyl(.018,.38,steel,.12,1.68,-.34,g);
  const rf=new T.Group();g.add(rf);buildGun(ally?1:0,rf);rf.rotation.y=Math.PI;rf.position.set(.14,1.22,.42);rf.scale.setScalar(1.25);
- const mf=mesh(new T.SphereGeometry(.09,8,8),flashM,.14,1.25,ally?.85:1.2,g);mf.visible=false;if(ally)mesh(new T.ConeGeometry(.12,.22,4),tag,0,2.3,0,g).rotation.x=Math.PI;
- g.position.set(x,0,z);sc.add(g);g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0};(ally?allies:foes).push(g)}
+ const mf=mesh(new T.SphereGeometry(.09,8,8),flashM,.14,1.25,ally?.85:1.2,g);mf.visible=false;
+ if(ally)mesh(new T.ConeGeometry(.12,.22,4),tag,0,2.3,0,g).rotation.x=Math.PI;
+ g.position.set(x,0,z);sc.add(g);
+ g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0,operator:Math.floor(R()*6),team:ally?'blue':'red'};
+ (ally?allies:foes).push(g);
+}
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
 function put(cx,cz,r,ally){let x,z,n=0;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>31||Math.abs(z)>31)&&n++<200);soldier(x,z,ally)}
