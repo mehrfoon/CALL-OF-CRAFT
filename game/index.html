@@ -94,7 +94,7 @@ const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
  return g});
-let foes=[],allies=[],ammo,wi=0,hp,score,wave,run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;
+let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;
 function equip(i){wi=i;reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix()}
 function soldier(x,z,ally){const g=new T.Group(),c=ally?blue:cloth;
  for(const s of[-1,1]){cyl(.13,.85,c,s*.16,.43,0,g);cyl(.085,.65,c,s*.38,1.18,.08,g).rotation.x=-.5}
@@ -171,6 +171,7 @@ function think(f,ally,dt){
    else{
     best.userData.hp-=ally?24:20;
     if(best.userData.hp<=0){
+     if(!ally)allyRespawns.push({x:best.position.x,z:best.position.z,at:t+4});
      kill(ally?foes:allies,best);
      if(ally)score+=100;
     }
@@ -193,12 +194,13 @@ function update(dt){
  gun.position.z+=(-.5-gun.position.z)*.2;gun.rotation.x=reload>0?-.7:0;
  for(const f of[...allies])if(allies.includes(f))think(f,true,dt);
  for(const f of[...foes])if(foes.includes(f))think(f,false,dt);
+ for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
  if(!foes.length){hp=Math.min(100,hp+25);spawn()}
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);hud();
 }
-function start(m){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];mapId=m;load(m);
+function start(m){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];mapId=m;load(m);
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}catch(err){$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 $('go').onclick=e=>{e.preventDefault();start(0)};$('go2').onclick=e=>{e.preventDefault();start(1)};
 window.__startMap=start;
