@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <script src="./three.min.js" onerror="window.__gameBootError('فایل محلی موتور Three.js بارگذاری نشد')"></script>
+<script src="./GLTFLoader.js" onerror="window.__gameBootError('فایل GLTFLoader بارگذاری نشد')"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
@@ -101,6 +102,38 @@ function load(m){
  const mapScale=1.35;
  world.scale.set(mapScale,1,mapScale);
  solid=solid.map(b=>[b[0]*mapScale,b[1]*mapScale,b[2]*mapScale,b[3]*mapScale]);
+}
+function loadMultiplayerMap(){
+ return new Promise((resolve,reject)=>{
+  if(!T.GLTFLoader){reject(new Error('GLTFLoader در دسترس نیست'));return}
+  if(world)sc.remove(world);
+  world=new T.Group();sc.add(world);solid=[];walls=[];
+  new T.GLTFLoader().load('./multiplayer-map.glb',gltf=>{
+   try{
+    const model=gltf.scene;
+    const initial=new T.Box3().setFromObject(model);
+    const size=initial.getSize(new T.Vector3());
+    if(!isFinite(size.x)||!isFinite(size.z)||Math.max(size.x,size.z)<0.01)throw new Error('ابعاد نقشه معتبر نیست');
+    const scale=52/Math.max(size.x,size.z);
+    model.scale.setScalar(scale);
+    model.position.set(-(initial.min.x+initial.max.x)*.5*scale,-initial.min.y*scale,-(initial.min.z+initial.max.z)*.5*scale);
+    world.add(model);world.updateMatrixWorld(true);
+    const bounds=new T.Box3().setFromObject(model);
+    const minX=bounds.min.x,maxX=bounds.max.x,minZ=bounds.min.z,maxZ=bounds.max.z;
+    // Keep players and bots inside the imported map.
+    solid.push([minX-1,minX+.45,minZ-1,maxZ+1],[maxX-.45,maxX+1,minZ-1,maxZ+1],[minX-1,maxX+1,minZ-1,minZ+.45],[minX-1,maxX+1,maxZ-.45,maxZ+1]);
+    // Approximate collision for substantial building/cover meshes; ignore terrain and tiny props.
+    model.traverse(o=>{
+     if(!o.isMesh)return;
+     const b=new T.Box3().setFromObject(o),s=b.getSize(new T.Vector3());
+     if(s.x>=2&&s.z>=2&&s.y>=1.8&&s.x<=14&&s.z<=14&&s.y<=9){
+      solid.push([b.min.x,b.max.x,b.min.z,b.max.z]);
+     }
+    });
+    resolve();
+   }catch(e){reject(e)}
+  },undefined,e=>reject(e||new Error('بارگذاری نقشه ناموفق بود')));
+ });
 }
 const W=[{n:'کلاش',mag:30,rate:.11,dmg:34,p:1,sp:.02,rl:1.6,len:.35,k:.008},
 {n:'مسلسل',mag:40,rate:.065,dmg:22,p:1,sp:.04,rl:1.3,len:.18,k:.005},
@@ -275,8 +308,24 @@ function update(dt){
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);hud();
 }
-function start(m){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];mapId=m;load(m);
- jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}catch(err){$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
+async function start(m){try{
+ if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}
+ run=false;firing=false;
+ [...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];mapId=m;
+ jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);
+ $('msg').textContent=gameMode==='team'?'در حال بارگذاری نقشه مولتی‌پلیر...':'در حال آماده‌سازی...';
+ if(gameMode==='team')await loadMultiplayerMap();else load(m);
+ cam.position.set(0,1.65,0);
+ if(!free(cam.position.x,cam.position.z,1)){
+  let found=false;
+  for(let radius=2;radius<23&&!found;radius+=2)for(let a=0;a<Math.PI*2;a+=Math.PI/8){
+   const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
+   if(free(x,z,1)){cam.position.set(x,1.65,z);found=true;break}
+  }
+  if(!found)throw new Error('نقطه شروع امن در نقشه پیدا نشد');
+ }
+ spawn();run=true;$('menu').style.display='none';
+ }catch(err){run=false;$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 $('go').onclick=e=>{e.preventDefault();gameMode='team';$('modePanel').style.display='none';start(0)};$('go2').onclick=e=>{e.preventDefault();gameMode='team';$('modePanel').style.display='none';start(1)};
 $('brOpen').onclick=()=>{gameMode='battle-royale';$('modePanel').style.display='flex';$('modeTitle').textContent='بتل رویال — حالت بقا';$('modeDesc').textContent='۲۰ ربات، یک بازیکن؛ آخرین بازمانده برنده است. این نسخه فعلاً آفلاین و تک‌نفره است.';$('brWarehouse').style.display='block';$('brForest').style.display='block';$('mpClose').textContent='بازگشت'};
 $('mpOpen').onclick=()=>{gameMode='team';$('modePanel').style.display='flex';$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='نبرد تیمی ۷ در برابر ۷؛ شما همراه هم‌تیمی‌هایتان با تیم دشمن می‌جنگید. نقشه را انتخاب کن.';$('brWarehouse').style.display='block';$('brWarehouse').textContent='مولتی‌پلیر — انبار';$('brForest').style.display='block';$('brForest').textContent='مولتی‌پلیر — جنگل';$('mpClose').textContent='بازگشت'};
