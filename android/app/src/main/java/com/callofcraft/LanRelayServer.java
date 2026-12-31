@@ -20,7 +20,8 @@ public final class LanRelayServer extends WebSocketServer {
             return;
         }
         conn.setAttachment(UUID.randomUUID().toString());
-        conn.send("{\"type\":\"welcome\",\"id\":\"" + conn.getAttachment() + "\",\"capacity\":" + MAX_PLAYERS + "}");
+        int team = (getConnections().size() - 1) % 2;
+        conn.send("{\"type\":\"welcome\",\"id\":\"" + conn.getAttachment() + "\",\"team\":" + team + ",\"capacity\":" + MAX_PLAYERS + "}");
         broadcastExcept("{\"type\":\"peer-count\",\"count\":" + getConnections().size() + "}", conn);
     }
 
