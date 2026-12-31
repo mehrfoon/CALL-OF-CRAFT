@@ -398,6 +398,30 @@ function spawn(){
  while(allies.length<6)put(cam.position.x,cam.position.z,7,true);
  for(let i=0;i<7;i++)put(-16,-16,14,false);
 }
+function ensureRemotePlayer(id){
+ let g=remotePlayers.get(id);if(g)return g;
+ soldier(0,0,true);g=allies.pop();g.userData.netId=id;g.userData.hp=100;g.userData.remote=true;
+ remotePlayers.set(id,g);return g;
+}
+function removeRemotePlayer(id){const g=remotePlayers.get(id);if(!g)return;sc.remove(g);remotePlayers.delete(id)}
+function handleLanPacket(from,data){
+ if(!data||!data.type)return;
+ if(data.type==='state'){
+  const g=ensureRemotePlayer(from);
+  g.position.lerp(new T.Vector3(Number(data.x)||0,0,Number(data.z)||0),.7);
+  g.rotation.y=Number(data.yaw)||0;g.visible=data.alive!==false;g.userData.hp=Number(data.hp)||0;
+  return;
+ }
+ if(data.type==='damage'){
+  const amount=Math.max(0,Math.min(100,Number(data.amount)||0));
+  if(data.target===localNetId){hp=Math.max(0,hp-amount);$('hurt').style.opacity=.55;}
+  else {const g=remotePlayers.get(data.target);if(g){g.userData.hp-=amount;if(g.userData.hp<=0)g.visible=false}}
+  return;
+ }
+ if(data.type==='left')removeRemotePlayer(from);
+}
+COC_LAN.onPacket=handleLanPacket;
+COC_LAN.onStatus=function(message){const el=$('lanStatus');if(el)el.textContent=message};
 let ac;function bang(v){if(!ac)return;const n=ac.sampleRate*.15,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
 function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent=networkMode?'بازیکنان آنلاین: '+fa(remotePlayers.size+1)+' | امتیاز '+fa(score):gameMode==='battle-royale'?'بازیکنان باقی‌مانده: '+fa(foes.length+allies.length+1)+' | گروه: '+fa(squadSize):'موج '+fa(wave)+' | امتیاز '+fa(score)+' | تیم شما '+fa(allies.length+1)+'/۷ | دشمن '+fa(foes.length)+'/۷';$('am').textContent=activeSlot===2?'چاقو':W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
 const ray=new T.Raycaster();
