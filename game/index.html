@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded',function(){
  if(b)b.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(1);});
 });
 </script>
-<script src="./three.min.js" onerror="window.__gameBootError('فایل محلی موتور Three.js بارگذاری نشد')"></script>
+<script src="/CALL-OF-CRAFT/game/three.min.js" onerror="window.__gameBootError('فایل موتور Three.js بارگذاری نشد؛ صفحه را از آدرس رسمی بازی باز کن.')"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" onerror="window.__gameBootError('بارگذاری افزونه نقشه سه‌بعدی ناموفق بود؛ اینترنت را بررسی کن.')"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});let lookSensitivity=.005,showHUD=true;let loadout={skin:0,teamGun:0,knife:0,chute:0};try{const saved=JSON.parse(localStorage.getItem("cocLoadout")||"null");if(saved)loadout={...loadout,...saved}}catch(e){}
