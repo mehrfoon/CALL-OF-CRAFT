@@ -14,7 +14,7 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 </style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
-<div id="menu"><h1>نبرد انبار</h1><span id="msg">چپ صفحه: حرکت — راست صفحه: چرخش دوربین</span><button id="go">نقشهٔ انبار</button><button id="go2">نقشهٔ جنگل</button></div>
+<div id="menu"><h1>نبرد انبار</h1><span id="msg">چپ صفحه: حرکت — راست صفحه: چرخش دوربین</span><button id="go" type="button" onclick="window.__mapFallback(0)">نقشهٔ انبار</button><button id="go2" type="button" onclick="window.__mapFallback(1)">نقشهٔ جنگل</button></div>
 <script>
 window.__gameBootError=function(message){var m=document.getElementById('msg');if(m)m.textContent='خطای JavaScript: '+message;var menu=document.getElementById('menu');if(menu)menu.style.display='flex';};
 window.addEventListener('error',function(e){window.__gameBootError(e.message||'خطای بارگذاری بازی');});
