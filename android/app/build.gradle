@@ -28,6 +28,7 @@ tasks.register('stageGameAssets', Copy) {
             page.text = page.getText('UTF-8')
                 .replace('/CALL-OF-CRAFT/game/three.min.js', './three.min.js')
                 .replace('/CALL-OF-CRAFT/game/GLTFLoader.js', './GLTFLoader.js')
+                .replace('/CALL-OF-CRAFT/game/lan-multiplayer.js', './lan-multiplayer.js')
         }
     }
 }
