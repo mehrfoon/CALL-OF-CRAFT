@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
     private final class LanBridge {
         @JavascriptInterface public synchronized String startHost() {
             try {
-                if (relay == null || !relay.isRunning()) {
+                if (relay == null) {
                     relay = new LanRelayServer(8765);
                     relay.start();
                     Thread.sleep(350);
@@ -56,17 +56,22 @@ public final class MainActivity extends Activity {
     private String localIpv4() {
         try {
             Enumeration<NetworkInterface> nets = NetworkInterface.getNetworkInterfaces();
+            String fallback = null;
             while (nets.hasMoreElements()) {
                 NetworkInterface net = nets.nextElement();
+                String name = net.getName().toLowerCase();
+                boolean wifi = name.startsWith("wlan") || name.startsWith("ap") || name.contains("wifi");
                 Enumeration<java.net.InetAddress> addresses = net.getInetAddresses();
                 while (addresses.hasMoreElements()) {
                     java.net.InetAddress address = addresses.nextElement();
-                    if (!address.isLoopbackAddress() && address instanceof Inet4Address) {
-                        String ip = address.getHostAddress();
-                        if (!ip.startsWith("169.254.")) return ip;
-                    }
+                    if (address.isLoopbackAddress() || !(address instanceof Inet4Address)) continue;
+                    String ip = address.getHostAddress();
+                    if (ip.startsWith("169.254.")) continue;
+                    if (wifi) return ip;
+                    if (fallback == null && (ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172."))) fallback = ip;
                 }
             }
+            if (fallback != null) return fallback;
         } catch (Exception ignored) { }
         return "192.168.43.1";
     }
