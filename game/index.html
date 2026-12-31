@@ -350,7 +350,13 @@ function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly]
 function updateLoot(){let best=null,bd=2.8;for(const q of loot){const d=Math.hypot(q.x-cam.position.x,q.z-cam.position.z);if(d<bd){bd=d;best=q}}lootTarget=best;$('pick').style.display=best?'block':'none';if(best)$('pick').textContent='برداشتن '+W[best.type].n}
 function pickLoot(){if(!lootTarget)return;const type=lootTarget.type;const inv=gameMode==='battle-royale'?inventory:teamInventory;let slot=gameMode==='team'?0:(inv[0]===null?0:inv[1]===null?1:1);inv[slot]=type;ammo[type]=W[type].mag;if(gameMode==='battle-royale'||gameMode==='team')equip(type);sc.remove(lootTarget.group);loot=loot.filter(q=>q!==lootTarget);lootTarget=null;$('pick').style.display='none';updateSlotText()}
 function switchSlot(){if(gameMode==='team'){if(activeSlot===2)equip(teamInventory[0]);else equipKnife();return}const inv=inventory;for(let n=1;n<=3;n++){const candidate=(activeSlot+n)%3;if(candidate===2){equipKnife();return}if(inv[candidate]!==null){equip(inv[candidate]);return}}}
+function requestLandscape(){
+ const root=document.documentElement;
+ const go=()=>{try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}}catch(e){}};
+ try{if(!document.fullscreenElement&&root.requestFullscreen){const p=root.requestFullscreen();if(p&&p.then)p.then(go).catch(go);else go();}else go();}catch(e){go();}
+}
 async function start(m){try{
+ requestLandscape();
  if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}
  run=false;firing=false;
  [...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;
