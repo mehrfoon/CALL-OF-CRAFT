@@ -41,6 +41,61 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 .squadChoices{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.squadChoices button{flex:1}
 @media(max-width:520px){.hero{height:245px}.operatorArt{right:-4%;transform:scale(.82);transform-origin:bottom right}.heroCopy{left:5%;top:17%}.heroCopy h1{font-size:38px}.profileChip{right:8px;bottom:8px}.quickCard{padding:10px 2px!important}.quickCard b{font-size:10px}.modeCard{height:92px!important}.gateSub{letter-spacing:3px}}
 @media(min-width:800px){.lobby{max-width:1100px;margin:auto}.hero{height:350px}.operatorArt{right:23%}}
+
+/* CALL OF CRAFT operator lobby redesign */
+#menu.menuRoot{background:linear-gradient(90deg,#07101be8 0%,#0b1523a8 35%,#0a1422b5 70%,#07101be8 100%);overflow:hidden;padding:0}
+#menu .lobby{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:12px 22px 14px;background:linear-gradient(180deg,#07111bdc,#0b152555 32%,#07111bdc);overflow:hidden}
+#menu .topbar{position:absolute;z-index:8;left:22px;right:22px;top:10px;height:48px;padding:0 12px;background:linear-gradient(90deg,#0a1423e8,#172435e8);border:1px solid #ffffff20;border-radius:5px;box-shadow:0 8px 22px #0006}
+#menu .brandSmall{font-size:17px}.brandSmall span{font-size:8px}
+#menu .hero{position:absolute;inset:68px 24% 72px 24%;height:auto;margin:0;border:0;background:transparent;overflow:visible}
+#menu .hero:after{display:none}.heroGlow{right:18%;top:10%;width:250px;height:250px;background:#d88e3b38;filter:blur(42px)}
+#menu .heroCopy{left:2%;top:12%;z-index:3;opacity:.9}.heroCopy h1{font-size:clamp(22px,4vw,42px);line-height:.94}.heroCopy p{font-size:11px}
+#menu .operatorArt{display:none}
+#menu .heroCaption{position:absolute;z-index:4;left:50%;bottom:1%;transform:translateX(-50%);text-align:center;min-width:150px;padding:7px 16px;background:#07111bd9;border:1px solid #d8a04b66;border-radius:3px;letter-spacing:2px}
+.heroCaption span,.heroCaption b{display:block}.heroCaption span{font-size:7px;color:#e7b35e}.heroCaption b{font-size:11px;margin-top:3px}
+#menu .profileChip{left:2%;right:auto;bottom:1%;background:#101c2beF!important;border-color:#c18a3d!important}
+#menu .modeRow{position:absolute;z-index:6;right:2%;top:23%;width:21%;display:flex;flex-direction:column;gap:10px;margin:0}
+#menu .modeCard{height:clamp(72px,13vh,112px)!important;width:100%;border-radius:3px!important;border-left:3px solid #dba64c!important;background:linear-gradient(110deg,#17283beF,#111923ed)!important;box-shadow:0 8px 18px #0005}
+#menu .brCard{background:linear-gradient(110deg,#55402beF,#17202bed)!important}
+#menu .modeCard b{font-size:clamp(13px,1.7vw,20px);letter-spacing:.5px}
+#menu .modeCard small{font-size:10px}.modeTag{font-size:7px!important}
+#menu .quickRow{position:absolute;z-index:7;left:2%;bottom:12%;width:23%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+#menu .quickCard{min-height:48px;padding:6px 4px!important;border-radius:3px!important;background:#101d2ceF!important;border-color:#ffffff24!important}
+#menu .quickCard span{font-size:16px}.quickCard b{font-size:9px!important}.quickCard small{font-size:7px!important}
+#menu .playMain{position:absolute!important;z-index:9;right:2%;bottom:3%;width:21%;height:52px;min-height:52px!important;border:1px solid #8bd8ff!important;border-radius:3px!important;background:linear-gradient(110deg,#178bd0,#31b8fa)!important;color:white!important;font-size:clamp(20px,3vw,30px)!important;font-weight:900;letter-spacing:2px;box-shadow:0 5px 22px #008bd455}
+#menu .playMain span{font-size:16px;margin-left:10px}
+#menu .lobbyStats{position:absolute;z-index:7;left:2%;top:13%;display:grid;grid-template-columns:auto auto;gap:3px 8px;align-items:center;padding:8px 12px;background:#101b29d9;border-left:2px solid #d9a24b}
+.lobbyStats b{font-size:17px;color:#f4c36b}.lobbyStats small{font-size:8px;color:#aeb9c5}.lobbyStats i{display:none}
+#menu .bottomNote{display:none}
+#menu .wallet{margin-left:auto}
+#menu .subPanel{z-index:20;background:linear-gradient(135deg,#101b29f5,#07101bf7);border:1px solid #ffffff22}
+#menu .modePanel{background:#0b1422}
+@media(max-width:700px) and (orientation:landscape){
+ #menu .lobby{padding:7px 10px}
+ #menu .topbar{left:10px;right:10px;top:6px;height:38px}
+ #menu .brandSmall{font-size:13px}.brandSmall span{display:none}
+ #menu .hero{inset:52px 25% 55px 25%}
+ #menu .heroCopy{top:7%;left:0}.heroCopy h1{font-size:24px}
+ #menu .modeRow{right:1%;top:19%;width:23%;gap:6px}
+ #menu .modeCard{height:68px!important;padding:7px!important}
+ #menu .modeCard b{font-size:12px;margin-top:3px}
+ #menu .modeCard small{font-size:8px;margin-top:2px}
+ #menu .quickRow{left:1%;bottom:10%;width:24%;gap:4px}
+ #menu .quickCard{min-height:39px;padding:3px!important}
+ #menu .quickCard span{font-size:12px}.quickCard b{font-size:8px!important}
+ #menu .playMain{right:1%;bottom:2%;width:23%;height:40px;min-height:40px!important;font-size:19px!important}
+ #menu .profileChip{bottom:0;padding:5px 8px!important}
+ #menu .lobbyStats{top:12%;left:1%;padding:5px 8px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #menu .lobby{overflow:auto}
+ #menu .hero{inset:62px 8px 190px 8px}
+ #menu .modeRow{right:10px;top:auto;bottom:104px;width:48%;gap:5px}
+ #menu .quickRow{left:10px;bottom:104px;width:48%;grid-template-columns:1fr 1fr}
+ #menu .playMain{right:10px;bottom:48px;width:48%;height:42px;min-height:42px!important}
+ #menu .profileChip{left:10px;bottom:48px}
+ #menu .lobbyStats{top:62px;left:10px}
+}
 </style></style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
@@ -48,9 +103,9 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
  <section id="entryGate" class="entryGate"><div class="gateShade"></div><div class="gateBrand">CALL <em>OF</em> CRAFT</div><div class="gateSub">TACTICAL COMBAT EXPERIENCE</div><button id="enterLobby" class="startGame">START GAME</button><div class="gateFoot">MOBILE • PC • FPS</div></section>
  <section id="lobby" class="lobby" style="display:none">
   <header class="topbar"><div class="brandSmall">COC <span>CALL OF CRAFT</span></div><div class="wallet"><span class="coinIcon">COC</span><b id="coinBalance">۰</b><button id="shopQuick" class="plusBtn">+</button></div><button id="settingsOpen" class="gear" aria-label="تنظیمات">⚙</button></header>
-  <div class="hero"><div class="heroGlow"></div><div class="heroCopy"><small>READY FOR DEPLOYMENT</small><h1>YOUR<br><i>BATTLE</i><br>STARTS HERE</h1><p>آماده ورود به میدان نبرد شو</p></div><div class="operatorArt"><div class="opHelmet"></div><div class="opBody"></div><div class="opRifle"></div></div><button id="profileOpen" class="profileChip"><span class="avatar">★</span><span><b id="playerName">OPERATOR</b><small>LV <strong id="playerLevel">۱</strong> · <span id="playerXP">۰</span>/۱۰۰ XP</small></span><span class="profileArrow">›</span></button></div>
+  <div class="hero"><div class="heroGlow"></div><div class="heroCopy"><small>OPERATOR · READY</small><h1>CALL<br><i>OF CRAFT</i></h1><p>آماده نبرد شو</p></div><div class="operatorArt" aria-hidden="true"></div><div class="heroCaption"><span>SELECTED OPERATOR</span><b>TACTICAL UNIT</b></div><button id="profileOpen" class="profileChip"><span class="avatar">★</span><span><b id="playerName">OPERATOR</b><small>LV <strong id="playerLevel">۱</strong> · <span id="playerXP">۰</span>/۱۰۰ XP</small></span><span class="profileArrow">›</span></button></div>
   <div class="modeRow"><button id="brOpen" class="modeCard brCard"><span class="modeTag">100 PLAYERS</span><b>BATTLE<br>ROYALE</b><small>بتل رویال</small><i>↗</i></button><button id="go" class="modeCard mpCard"><span class="modeTag">7 VS 7</span><b>TEAM<br>DEATHMATCH</b><small>مولتی‌پلیر</small><i>↗</i></button></div>
-  <div class="quickRow"><button id="loadoutOpen" class="quickCard"><span>♙</span><b>آماده‌سازی</b><small>LOADOUT</small></button><button id="profileInventory" class="quickCard"><span>▣</span><b>دارایی‌ها</b><small>INVENTORY</small></button><button id="shopOpen" class="quickCard"><span>◈</span><b>فروشگاه</b><small>STORE</small></button><button id="wheelOpen" class="quickCard"><span>◎</span><b>گردونه</b><small>LUCKY SPIN</small></button></div>
+  <div class="quickRow"><button id="loadoutOpen" class="quickCard"><span>♙</span><b>آماده‌سازی</b><small>LOADOUT</small></button><button id="profileInventory" class="quickCard"><span>▣</span><b>دارایی‌ها</b><small>INVENTORY</small></button><button id="shopOpen" class="quickCard"><span>◈</span><b>فروشگاه</b><small>STORE</small></button><button id="wheelOpen" class="quickCard"><span>◎</span><b>گردونه</b><small>LUCKY SPIN</small></button></div><button id="playMain" class="playMain">PLAY <span>▶</span></button><aside class="lobbyStats"><b id="lobbyWins">۰</b><small>برد</small><i></i><b id="lobbyKills">۰</b><small>حذف</small></aside>
   <div class="bottomNote">CALL OF CRAFT <span>·</span> FIGHT TO WIN</div>
  </section>
  <section id="profilePanel" class="subPanel" style="display:none"><div class="panelHead"><button class="backLobby">←</button><div><small>OPERATOR PROFILE</small><h2>پروفایل و دارایی‌ها</h2></div></div><div class="profileSummary"><div class="avatar big">★</div><div><b id="profileName">OPERATOR</b><p>سطح <strong id="profileLevel">۱</strong> · تجربه <strong id="profileXP">۰</strong></p></div></div><div class="tabRow"><button data-tab="guns" class="active">تفنگ‌ها</button><button data-tab="skins">شخصیت‌ها</button><button data-tab="knives">چاقوها</button><button data-tab="chutes">چتر و جت‌پک</button></div><div id="inventoryList" class="inventoryGrid"></div></section>
@@ -427,7 +482,7 @@ function update(dt){
  aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if((gameMode==='battle-royale'&&brPhase==='ground')||gameMode==='team')updateLoot();if(knifeCooldown>0)knifeCooldown-=dt;
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
- if(!foes.length){if(gameMode==='battle-royale'){run=false;firing=false;rewardWin();$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}else{hp=Math.min(100,hp+25);spawn()}}
+ if(!foes.length){if(gameMode==='battle-royale'){run=false;firing=false;if(lobbyOperator)lobbyOperator.visible=false;rewardWin();$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}else{hp=Math.min(100,hp+25);spawn()}}
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);hud();
 }
@@ -468,13 +523,13 @@ async function start(m){try{
  }catch(err){run=false;$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 const profileDefault={coins:500,xp:0,level:1,kills:0,wins:0,owned:{guns:[0,4],skins:[0],knives:[0],chutes:[0]},wheel:0};let profile;try{profile={...profileDefault,...JSON.parse(localStorage.getItem('cocProfile')||'{}')};profile.owned={...profileDefault.owned,...(profile.owned||{})}}catch(e){profile={...profileDefault}}let activeTab='guns';
 function saveProfile(){localStorage.setItem('cocProfile',JSON.stringify(profile));renderProfile()}
-function renderProfile(){ $('coinBalance').textContent=fa(profile.coins);$('playerLevel').textContent=fa(profile.level);$('playerXP').textContent=fa(profile.xp);$('profileLevel').textContent=fa(profile.level);$('profileXP').textContent=fa(profile.xp);$('spinCost').textContent=fa(100+profile.wheel*75);$('playerName').textContent='OPERATOR';$('profileName').textContent='OPERATOR';}
+function renderProfile(){ $('coinBalance').textContent=fa(profile.coins);$('playerLevel').textContent=fa(profile.level);$('playerXP').textContent=fa(profile.xp);$('profileLevel').textContent=fa(profile.level);$('profileXP').textContent=fa(profile.xp);$('spinCost').textContent=fa(100+profile.wheel*75);$('playerName').textContent='OPERATOR';$('profileName').textContent='OPERATOR';if($('lobbyWins'))$('lobbyWins').textContent=fa(profile.wins);if($('lobbyKills'))$('lobbyKills').textContent=fa(profile.kills);}
 function addXP(n){profile.xp+=n;while(profile.xp>=100){profile.xp-=100;profile.level++;profile.coins+=250}saveProfile()}
 function rewardKill(){profile.kills++;profile.coins+=15;addXP(10)}
 function rewardWin(){profile.wins++;profile.coins+=300;addXP(100)}
 function showPanel(id){['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>$(x).style.display='none');$('lobby').style.display='none';$(id).style.display='block';renderProfile()}
-function backLobby(){['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>$(x).style.display='none');$('lobby').style.display='block';}
-$('enterLobby').onclick=()=>{$('entryGate').style.display='none';$('lobby').style.display='block';renderProfile()};
+function backLobby(){['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>$(x).style.display='none');$('lobby').style.display='block';if(lobbyOperator)lobbyOperator.visible=true;}
+$('enterLobby').onclick=()=>{$('entryGate').style.display='none';$('lobby').style.display='block';if(lobbyOperator)lobbyOperator.visible=true;renderProfile()};
 document.querySelectorAll('.backLobby').forEach(b=>b.onclick=backLobby);
 $('profileOpen').onclick=()=>{showPanel('profilePanel');renderInventory('guns')};$('profileInventory').onclick=$('profileOpen').onclick;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderInventory(b.dataset.tab));
@@ -488,7 +543,7 @@ $('settingsOpen').onclick=()=>{showPanel('settingsPanel');$('sens').value=Math.r
 $('go').onclick=()=>{gameMode='team';showPanel('modePanel');$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='نبرد ۷ در برابر ۷ روی نقشه اختصاصی آپلودشده.';$('squadPanel').style.display='none';const b=document.createElement('button');b.className='goldAction';b.textContent='ورود به نبرد';b.onclick=()=>{backLobby();start(0)};$('modePanel').appendChild(b)};
 $('brOpen').onclick=()=>{gameMode='battle-royale';showPanel('modePanel');$('modeTitle').textContent='بتل رویال';$('modeDesc').textContent='۱۰۰ بازیکن · نقشه چهارفصل کوهستانی';$('squadPanel').style.display='flex'};
 $('soloBtn').onclick=()=>{backLobby();startBattle(1)};$('duoBtn').onclick=()=>{backLobby();startBattle(2)};$('quadBtn').onclick=()=>{backLobby();startBattle(4)};
-W.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=w.n;$('teamGun').appendChild(o)});renderProfile();
+W.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=w.n;$('teamGun').appendChild(o)});renderProfile();$('playMain').onclick=()=>{$('go').click()};
 
 $('jumpPlane').onclick=beginDrop;$('slotSwitch').onclick=switchSlot;
 window.__startMap=start;
@@ -508,8 +563,39 @@ addEventListener('pointermove',e=>{const q=P[e.pointerId];if(!q)return;
  q.x=e.clientX;q.y=e.clientY});
 function up(e){const q=P[e.pointerId];if(!q)return;delete P[e.pointerId];if(q.k==='fire')firing=false;if(q.k==='move'){mx=my=0;joy.style.display='none'}}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
+
 load(1);equip(0);cam.position.set(18,1.65,20);cam.rotation.y=.6;
+// Full 3D lobby operator, built from real Three.js meshes and recolored by the selected skin.
+const lobbyOperator=new T.Group();sc.add(lobbyOperator);
+const lobbyMat={fabric:new T.MeshStandardMaterial({color:0x263f5c,roughness:.9}),armor:new T.MeshStandardMaterial({color:0x252d34,roughness:.75}),trim:new T.MeshStandardMaterial({color:0x47739a,roughness:.7}),helmet:new T.MeshStandardMaterial({color:0x202831,roughness:.72}),visor:new T.MeshStandardMaterial({color:0x182d3b,metalness:.55,roughness:.22}),glove:new T.MeshStandardMaterial({color:0x202a32,roughness:.85}),metal:new T.MeshStandardMaterial({color:0x777f84,metalness:.7,roughness:.35}),boot:new T.MeshStandardMaterial({color:0x151a20,roughness:.95})};
+function lbox(w,h,d,mat,x,y,z){return mesh(new T.BoxGeometry(w,h,d),mat,x,y,z,lobbyOperator)}
+function lcyl(rt,rb,h,mat,x,y,z){return mesh(new T.CylinderGeometry(rt,rb,h,16),mat,x,y,z,lobbyOperator)}
+// Boots and legs
+for(const side of[-1,1]){lbox(.27,.75,.31,lobbyMat.fabric,side*.2,.48,0);lbox(.29,.17,.38,lobbyMat.armor,side*.2,.25,.02);lbox(.3,.16,.43,lobbyMat.boot,side*.2,.08,.08);lbox(.13,.27,.25,lobbyMat.trim,side*.2,.55,.17)}
+// Armored torso, vest, pouches and shoulder pads
+lbox(.76,.88,.38,lobbyMat.fabric,0,1.42,0);lbox(.78,.54,.43,lobbyMat.armor,0,1.47,.04);lbox(.56,.28,.09,lobbyMat.fabric,0,1.54,.27);
+for(let x of[-.22,0,.22]){lbox(.15,.2,.09,lobbyMat.trim,x,1.47,.32);lbox(.18,.17,.12,lobbyMat.armor,x,1.22,.27)}
+for(const side of[-1,1]){const arm=lcyl(.13,.17,.66,lobbyMat.fabric,side*.52,1.39,.02);arm.rotation.z=side*.2;lbox(.25,.2,.27,lobbyMat.armor,side*.5,1.68,.02);lbox(.16,.23,.19,lobbyMat.glove,side*.56,1.04,.16)}
+// Neck, masked face, helmet, goggles and headset
+lcyl(.13,.13,.16,lobbyMat.armor,0,1.94,0);mesh(new T.SphereGeometry(.2,20,16),skin,0,2.17,0,lobbyOperator);
+const mask=mesh(new T.BoxGeometry(.31,.2,.12),lobbyMat.armor,0,2.1,.16,lobbyOperator);mask.rotation.x=-.08;
+const helm=mesh(new T.SphereGeometry(.245,24,16),lobbyMat.helmet,0,2.32,-.01,lobbyOperator);helm.scale.set(1.08,.72,1.05);
+lbox(.39,.07,.08,lobbyMat.trim,0,2.24,.2);lbox(.15,.1,.06,lobbyMat.visor,0,2.24,.25);
+for(const side of[-1,1]){lcyl(.09,.09,.07,lobbyMat.armor,side*.25,2.22,0);lbox(.07,.13,.1,lobbyMat.metal,side*.28,2.21,.02)}
+// Backpack and antenna
+lbox(.42,.58,.2,lobbyMat.armor,0,1.43,-.29);lbox(.12,.4,.12,lobbyMat.trim,-.23,1.43,-.2);
+const antenna=lcyl(.012,.012,.36,lobbyMat.metal,.2,1.94,-.34);
+// Rifle held diagonally across the chest
+const rifle=new T.Group();lobbyOperator.add(rifle);const rm=lobbyMat.metal;
+const receiver=new T.Mesh(new T.BoxGeometry(.78,.11,.12),rm);receiver.position.set(.05,1.48,.45);receiver.rotation.z=-.35;rifle.add(receiver);
+const barrel=new T.Mesh(new T.CylinderGeometry(.025,.025,.58,12),rm);barrel.rotation.z=Math.PI/2-.35;barrel.position.set(.42,1.57,.45);rifle.add(barrel);
+const stock=new T.Mesh(new T.BoxGeometry(.27,.14,.13),lobbyMat.armor);stock.position.set(-.42,1.34,.43);stock.rotation.z=-.35;rifle.add(stock);
+const mag=new T.Mesh(new T.BoxGeometry(.13,.32,.1),lobbyMat.armor);mag.position.set(.03,1.27,.48);mag.rotation.z=-.12;rifle.add(mag);
+lobbyOperator.scale.setScalar(1.05);
+const lobbyForward=new T.Vector3();cam.getWorldDirection(lobbyForward);lobbyOperator.position.copy(cam.position).addScaledVector(lobbyForward,4.2);lobbyOperator.position.y=-.02;lobbyOperator.rotation.y=.6;
+function applyLobbySkin(){const p=operatorPalettes[loadout.skin]||operatorPalettes[0];lobbyMat.fabric.color.setHex(p.fabric);lobbyMat.trim.color.setHex(p.trim);lobbyMat.glove.color.setHex(p.glove);lobbyMat.armor.color.setHex(p.fabric);lobbyMat.helmet.color.setHex(p.trim);lobbyMat.visor.color.setHex(p.patch);lobbyMat.metal.color.setHex(p.metal)}
+applyLobbySkin();lobbyOperator.visible=true;
 let last=0;(function loop(now=0){const dt=Math.min((now-last)/1000,.05);last=now;
  frames++;if(now-since>=500){$('fps').textContent='FPS '+Math.round(frames*1000/(now-since));frames=0;since=now}
- if(run)update(dt);ren.render(sc,cam);requestAnimationFrame(loop)})();
+ if(run)update(dt);if(lobbyOperator&&lobbyOperator.visible)lobbyOperator.rotation.y=.6+Math.sin(now*.00045)*.035;ren.render(sc,cam);requestAnimationFrame(loop)})();
 </script>
