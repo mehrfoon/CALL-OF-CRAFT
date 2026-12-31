@@ -103,13 +103,18 @@ function soldier(x,z,ally){const g=new T.Group(),c=ally?blue:cloth;
  mesh(new T.SphereGeometry(.21,16,8,0,7,0,1.6),vest,0,1.76,0,g);
  const rf=new T.Group();g.add(rf);buildGun(ally?1:0,rf);rf.rotation.y=Math.PI;rf.position.set(.14,1.22,.42);rf.scale.setScalar(1.25);
  const mf=mesh(new T.SphereGeometry(.09,8,8),flashM,.14,1.25,ally?.85:1.2,g);mf.visible=false;if(ally)mesh(new T.ConeGeometry(.12,.22,4),tag,0,2.3,0,g).rotation.x=Math.PI;
- g.position.set(x,0,z);sc.add(g);g.userData={hp:100,cool:1+R(),side:R()<.5?1:-1,mf};(ally?allies:foes).push(g)}
+ g.position.set(x,0,z);sc.add(g);g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0};(ally?allies:foes).push(g)}
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
 function put(cx,cz,r,ally){let x,z,n=0;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>23||Math.abs(z)>23)&&n++<200);soldier(x,z,ally)}
-function spawn(){wave++;while(allies.length<3)put(cam.position.x,cam.position.z,5,true);for(let i=0;i<3+wave;i++)put(-12,-12,11,false)}
+function spawn(){
+ wave++;
+ // 7v7 team battle: the human player is one of the seven blue-team members.
+ while(allies.length<6)put(cam.position.x,cam.position.z,7,true);
+ for(let i=0;i<7;i++)put(-12,-12,11,false);
+}
 let ac;function bang(v){if(!ac)return;const n=ac.sampleRate*.15,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
-function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent='موج '+fa(wave)+' | امتیاز '+fa(score)+' | یار '+fa(allies.length)+' دشمن '+fa(foes.length);$('am').textContent=W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
+function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent='موج '+fa(wave)+' | امتیاز '+fa(score)+' | تیم شما '+fa(allies.length+1)+'/۷ | دشمن '+fa(foes.length)+'/۷';$('am').textContent=W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
 const ray=new T.Raycaster();
 function doReload(){if(ammo[wi]<W[wi].mag&&reload<=0)reload=W[wi].rl}
 function kill(list,o){sc.remove(o);list.splice(list.indexOf(o),1)}
@@ -125,21 +130,53 @@ function shoot(){const w=W[wi];
  pitch+=w.k;
 }
 function sees(a,b){const d=b.clone().sub(a),l=d.length();ray.set(a,d.normalize());const h=ray.intersectObjects(walls)[0];return!h||h.distance>l}
-function think(f,ally,dt){const u=f.userData,p=cam.position;
- let best=null,bd=1e9;for(const e of ally?foes:[null,...allies]){const q=e?e.position:p,d=Math.hypot(q.x-f.position.x,q.z-f.position.z);if(d<bd){bd=d;best=e}}
+function think(f,ally,dt){
+ const u=f.userData,p=cam.position;
+ const enemies=ally?foes:[null,...allies];
+ let best=null,bd=1e9,bv=false;
+ // Select the closest visible opponent first; otherwise move toward the closest known target.
+ for(const e of enemies){
+  const q=e?e.position:p,d=Math.hypot(q.x-f.position.x,q.z-f.position.z);
+  const visible=sees(f.position.clone().setY(1.5),q.clone().setY(e?1.4:p.y-.3));
+  if((visible&&!bv)||(visible===bv&&d<bd)){bd=d;best=e;bv=visible}
+ }
  if(ally&&!best)return;
- const q=best?best.position:p,dx=q.x-f.position.x,dz=q.z-f.position.z,d=bd||1;
- const v=sees(f.position.clone().setY(1.5),q.clone().setY(1.4));
+ const q=best?best.position:p,dx=q.x-f.position.x,dz=q.z-f.position.z,d=Math.max(.01,bd);
  f.rotation.y=Math.atan2(dx,dz);
- const k=(!v||d>12)?1:0,side=k?0:u.side,ox=f.position.x,oz=f.position.z;
- move(f.position,(dx*k+dz*side)/d*2.2*dt,(dz*k-dx*side)/d*2.2*dt);
- if(Math.hypot(f.position.x-ox,f.position.z-oz)<dt){u.side*=-1;move(f.position,dz*u.side/d*2.2*dt,-dx*u.side/d*2.2*dt)}
+ // Close-range soldiers strafe instead of standing still; distant soldiers advance and flank.
+ let mx=0,mz=0;
+ if(!bv||d>15){mx=dx/d; mz=dz/d;}
+ if(d<19){mx+=(-dz/d)*u.side*.72;mz+=(dx/d)*u.side*.72;}
+ const ox=f.position.x,oz=f.position.z,step=2.25*dt;
+ move(f.position,mx*step,mz*step);
+ if(Math.hypot(f.position.x-ox,f.position.z-oz)<step*.18){
+  u.side*=-1;
+  move(f.position,(-dz/d)*u.side*step,(dx/d)*u.side*step);
+ }
+ // AI magazines and reloads prevent endless, perfectly continuous firing.
  u.cool-=dt;
- if(v&&d<28&&u.cool<0){u.cool=1+R();bang(.12);u.mf.visible=true;setTimeout(()=>u.mf.visible=false,80);
-  sc.updateMatrixWorld();const a=u.mf.getWorldPosition(new T.Vector3()),b=best?q.clone().setY(1.2):p.clone().setY(p.y-.3);
-  const tr=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:'#ffd66b'}));sc.add(tr);setTimeout(()=>{sc.remove(tr);tr.geometry.dispose()},70);
-  if(R()<(!best&&(jy>.2||slide>0)?.25:.5)){
-  if(!best){hp-=7;$('hurt').style.opacity=.4}else{best.userData.hp-=ally?20:25;if(best.userData.hp<=0)kill(ally?foes:allies,best)}}}
+ if(u.reload>0){u.reload-=dt;if(u.reload<=0)u.ammo=u.mag;}
+ if(bv&&d<27&&u.cool<=0&&u.reload<=0){
+  if(u.ammo<=0){u.reload=1.5+R()*.7;return;}
+  u.ammo--;u.cool=.62+R()*.55;bang(.12);u.mf.visible=true;
+  setTimeout(()=>u.mf.visible=false,80);
+  sc.updateMatrixWorld();
+  const a=u.mf.getWorldPosition(new T.Vector3()),b=best?q.clone().setY(1.2):p.clone().setY(p.y-.3);
+  const tr=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:'#ffd66b'}));
+  sc.add(tr);setTimeout(()=>{sc.remove(tr);tr.geometry.dispose();tr.material.dispose()},70);
+  // Accuracy falls with distance and while the player is moving or sliding.
+  const accuracy=Math.max(.12,.72-d*.018-( !best&&(Math.hypot(mx,my)>.1||jy>.2||slide>0)?.22:0));
+  if(R()<accuracy){
+   if(!best){hp-=ally?0:8;$('hurt').style.opacity=.4;}
+   else{
+    best.userData.hp-=ally?24:20;
+    if(best.userData.hp<=0){
+     kill(ally?foes:allies,best);
+     if(ally)score+=100;
+    }
+   }
+  }
+ }
 }
 let frames=0,since=0,jy=0,vy=0,eye=1.65,slide=0,sdx=0,sdz=0;
 function jump(){if(!jy){vy=5;slide=0}}
