@@ -68,6 +68,10 @@ function load(m){
  if(!m){block(8,3,3,metal,-12,-15);block(3,3,8,metal,15,13);block(8,3,3,metal,11,0);block(3,3,7,metal,-17,-2)}
  for(let i=0;i<(m?38:12);i++){let x,z;do{x=R()*46-23;z=R()*46-23}while(!free(x,z,1.5)||Math.hypot(x-18,z-20)<6);tree(x,z)}
  for(let i=0;i<(m?500:120);i++)mesh(bladeG,leaf[i%3],R()*48-24,.15,R()*48-24,world).castShadow=false;
+ // Enlarge the complete playable area uniformly in X/Z while preserving obstacle collision.
+ const mapScale=1.35;
+ world.scale.set(mapScale,1,mapScale);
+ solid=solid.map(b=>[b[0]*mapScale,b[1]*mapScale,b[2]*mapScale,b[3]*mapScale]);
 }
 const W=[{n:'کلاش',mag:30,rate:.11,dmg:34,p:1,sp:.02,rl:1.6,len:.35,k:.008},
 {n:'مسلسل',mag:40,rate:.065,dmg:22,p:1,sp:.04,rl:1.3,len:.18,k:.005},
@@ -106,12 +110,12 @@ function soldier(x,z,ally){const g=new T.Group(),c=ally?blue:cloth;
  g.position.set(x,0,z);sc.add(g);g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0};(ally?allies:foes).push(g)}
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
-function put(cx,cz,r,ally){let x,z,n=0;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>23||Math.abs(z)>23)&&n++<200);soldier(x,z,ally)}
+function put(cx,cz,r,ally){let x,z,n=0;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>31||Math.abs(z)>31)&&n++<200);soldier(x,z,ally)}
 function spawn(){
  wave++;
  // 7v7 team battle: the human player is one of the seven blue-team members.
  while(allies.length<6)put(cam.position.x,cam.position.z,7,true);
- for(let i=0;i<7;i++)put(-12,-12,11,false);
+ for(let i=0;i<7;i++)put(-16,-16,14,false);
 }
 let ac;function bang(v){if(!ac)return;const n=ac.sampleRate*.15,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
 function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent='موج '+fa(wave)+' | امتیاز '+fa(score)+' | تیم شما '+fa(allies.length+1)+'/۷ | دشمن '+fa(foes.length)+'/۷';$('am').textContent=W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
