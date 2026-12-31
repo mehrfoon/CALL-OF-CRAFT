@@ -151,9 +151,9 @@ function update(dt){
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);hud();
 }
-function start(m){ac=ac||new AudioContext();[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];mapId=m;load(m);
- jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}
-$('go').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();start(0)});$('go2').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();start(1)});
+function start(m){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];mapId=m;load(m);
+ jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}catch(err){$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
+$('go').onclick=e=>{e.preventDefault();start(0)};$('go2').onclick=e=>{e.preventDefault();start(1)};
 const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
  if(id==='rel')return doReload();
