@@ -10,7 +10,7 @@ div{position:fixed;text-shadow:0 1px 3px #000}
 #joy{width:100px;height:100px;border-radius:50%;border:2px solid #fff7;display:none;pointer-events:none}
 #hurt{inset:0;background:#f00;opacity:0;pointer-events:none}
 #menu{inset:0;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;gap:14px}
-button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#ffcb2f}
+button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#ffcb2f;pointer-events:auto;touch-action:manipulation;cursor:pointer}#menu{z-index:1000;pointer-events:auto}#menu button{position:relative;z-index:1001;pointer-events:auto;touch-action:manipulation;min-width:190px;min-height:48px}
 </style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
@@ -153,7 +153,7 @@ function update(dt){
 }
 function start(m){ac=ac||new AudioContext();[...foes,...allies].forEach(f=>sc.remove(f));foes=[];allies=[];mapId=m;load(m);
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;equip(0);cam.position.set(18,1.65,20);while(!free(cam.position.x,cam.position.z,1))cam.position.x--;spawn();run=true;$('menu').style.display='none'}
-$('go').onclick=()=>start(0);$('go2').onclick=()=>start(1);
+$('go').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();start(0)});$('go2').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();start(1)});
 const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
  if(id==='rel')return doReload();
