@@ -338,7 +338,7 @@ const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
  return g});
-let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],teamInventory=[0],activeSlot=0,lootTarget=null,aiClock=0,knifeGroup=null,knifeCooldown=0;let networkMode=false,localNetId=null,remotePlayers=new Map(),networkTick=0;
+let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],teamInventory=[0],activeSlot=0,lootTarget=null,aiClock=0,knifeGroup=null,knifeCooldown=0;let networkMode=false,localNetId=null,localNetTeam=0,remotePlayers=new Map(),remoteTeams=new Map(),networkTick=0;
 function updateSlotText(){if(!$('slotText'))return;const inv=gameMode==='battle-royale'?inventory:teamInventory;if(gameMode==='team'){$('slotText').textContent=(activeSlot===0?'▶ ':'')+'تفنگ: '+W[inv[0]].n+'  |  '+(activeSlot===2?'▶ ':'')+'چاقو';return}$('slotText').textContent=(activeSlot===0?'▶ ':'')+'۱: '+(inv[0]===null?'خالی':W[inv[0]].n)+'  |  '+(activeSlot===1?'▶ ':'')+'۲: '+(inv[1]===null?'خالی':W[inv[1]].n)+'  |  '+(activeSlot===2?'▶ ':'')+'چاقو'}
 function equip(i){const inv=gameMode==='battle-royale'?inventory:teamInventory;if(!inv.includes(i))return;wi=i;activeSlot=inv.indexOf(i);reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);if(knifeGroup)knifeGroup.visible=false;flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix();updateSlotText()}
 function equipKnife(){activeSlot=2;models.forEach(g=>g.visible=false);if(knifeGroup)knifeGroup.visible=true;reload=0;cam.fov=72;cam.updateProjectionMatrix();updateSlotText()}
@@ -398,24 +398,25 @@ function spawn(){
  while(allies.length<6)put(cam.position.x,cam.position.z,7,true);
  for(let i=0;i<7;i++)put(-16,-16,14,false);
 }
-function ensureRemotePlayer(id){
+function ensureRemotePlayer(id,team){
  let g=remotePlayers.get(id);if(g)return g;
- soldier(0,0,true);g=allies.pop();g.userData.netId=id;g.userData.hp=100;g.userData.remote=true;
- remotePlayers.set(id,g);return g;
+ const friendly=Number(team)===localNetTeam;soldier(0,0,friendly);g=friendly?allies.pop():foes.pop();g.userData.netId=id;g.userData.hp=100;g.userData.remote=true;
+ remotePlayers.set(id,g);remoteTeams.set(id,Number(team)||0);return g;
 }
-function removeRemotePlayer(id){const g=remotePlayers.get(id);if(!g)return;sc.remove(g);remotePlayers.delete(id)}
+function removeRemotePlayer(id){const g=remotePlayers.get(id);if(!g)return;sc.remove(g);remotePlayers.delete(id);remoteTeams.delete(id)}
 function handleLanPacket(from,data){
  if(!data||!data.type)return;
  if(data.type==='state'){
-  const g=ensureRemotePlayer(from);
+  const g=ensureRemotePlayer(from,data.team);
   g.position.lerp(new T.Vector3(Number(data.x)||0,0,Number(data.z)||0),.7);
   g.rotation.y=Number(data.yaw)||0;g.visible=data.alive!==false;g.userData.hp=Number(data.hp)||0;
   return;
  }
  if(data.type==='damage'){
   const amount=Math.max(0,Math.min(100,Number(data.amount)||0));
+  if(Number(data.team)===localNetTeam)return;
   if(data.target===localNetId){hp=Math.max(0,hp-amount);$('hurt').style.opacity=.55;}
-  else {const g=remotePlayers.get(data.target);if(g){g.userData.hp-=amount;if(g.userData.hp<=0)g.visible=false}}
+  else {const g=remotePlayers.get(data.target);if(g&&remoteTeams.get(data.target)!==Number(data.team)){g.userData.hp-=amount;if(g.userData.hp<=0)g.visible=false}}
   return;
  }
  if(data.type==='left')removeRemotePlayer(from);
@@ -427,13 +428,13 @@ function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('s
 const ray=new T.Raycaster();
 function doReload(){if(ammo[wi]<W[wi].mag&&reload<=0)reload=W[wi].rl}
 function kill(list,o){sc.remove(o);list.splice(list.indexOf(o),1)}
-function shoot(){if(activeSlot===2){if(knifeCooldown>0)return;knifeCooldown=.48;let target=null,bd=2.65;const knifeTargets=[...foes,...remotePlayers.values()];for(const f of knifeTargets){const dx=f.position.x-cam.position.x,dz=f.position.z-cam.position.z,d=Math.hypot(dx,dz),facing=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/Math.max(.01,d);if(d<bd&&facing>.15){bd=d;target=f}}if(target){if(remotePlayers.has([...remotePlayers.keys()].find(id=>remotePlayers.get(id)===target))) {const id=[...remotePlayers.keys()].find(k=>remotePlayers.get(k)===target);if(id)COC_LAN.send({type:'damage',target:id,amount:58})}else{target.userData.hp-=58;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100;rewardKill()}}}return}const w=W[wi];
+function shoot(){if(activeSlot===2){if(knifeCooldown>0)return;knifeCooldown=.48;let target=null,bd=2.65;const knifeTargets=[...foes,...remotePlayers.values()];for(const f of knifeTargets){const dx=f.position.x-cam.position.x,dz=f.position.z-cam.position.z,d=Math.hypot(dx,dz),facing=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/Math.max(.01,d);if(d<bd&&facing>.15){bd=d;target=f}}if(target){if(remotePlayers.has([...remotePlayers.keys()].find(id=>remotePlayers.get(id)===target))) {const id=[...remotePlayers.keys()].find(k=>remotePlayers.get(k)===target);if(id)COC_LAN.send({type:'damage',target:id,amount:58,team:localNetTeam})}else{target.userData.hp-=58;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100;rewardKill()}}}return}const w=W[wi];
  if(cool>0||reload>0)return;if(!ammo[wi])return doReload();
  ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45);flash.visible=true;gun.position.z=-.42;sc.updateMatrixWorld();
  for(let i=0;i<w.p;i++){ray.setFromCamera({x:(R()-.5)*w.sp,y:(R()-.5)*w.sp},cam);
   const remoteList=[...remotePlayers.values()];const hit=ray.intersectObjects([...walls,...foes,...remoteList],true)[0];if(!hit)continue;
   let o=hit.object;while(o&&!foes.includes(o)&&!remoteList.includes(o))o=o.parent;
-  if(o&&remoteList.includes(o)){let targetId=null;for(const [rid,rg] of remotePlayers)if(rg===o){targetId=rid;break}if(targetId)COC_LAN.send({type:'damage',target:targetId,amount:w.dmg*(hit.object.userData.head?3:1)});}
+  if(o&&remoteList.includes(o)){let targetId=null;for(const [rid,rg] of remotePlayers)if(rg===o){targetId=rid;break}if(targetId&&remoteTeams.get(targetId)!==localNetTeam)COC_LAN.send({type:'damage',target:targetId,amount:w.dmg*(hit.object.userData.head?3:1),team:localNetTeam});}
   else if(o){o.userData.hp-=w.dmg*(hit.object.userData.head?3:1);$('x').style.background='#f33';setTimeout(()=>$('x').style.background='#3f8',90);
    if(o.userData.hp<=0){if(gameMode==='team')createLoot(o.position.x,o.position.z,o.userData.weapon);kill(foes,o);score+=hit.object.userData.head?150:100;rewardKill()}}
   else{const s=box(.07,.07,.07,flashM,hit.point.x,hit.point.y,hit.point.z,sc);setTimeout(()=>sc.remove(s),120)}}
@@ -510,7 +511,7 @@ function update(dt){
  $('hurt').style.opacity*=.9;
  if(!foes.length&&!networkMode){if(gameMode==='battle-royale'){run=false;firing=false;if(lobbyOperator)lobbyOperator.visible=false;rewardWin();$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}else{hp=Math.min(100,hp+25);spawn()}}
  if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}
- cam.rotation.set(pitch,yaw,slide>0?.07:0);if(networkMode&&COC_LAN.isConnected()){networkTick+=dt;if(networkTick>=.05){networkTick=0;COC_LAN.send({type:'state',x:cam.position.x,z:cam.position.z,y:cam.position.y,yaw,pitch,hp,alive:hp>0,skin:loadout.skin})}}hud();
+ cam.rotation.set(pitch,yaw,slide>0?.07:0);if(networkMode&&COC_LAN.isConnected()){networkTick+=dt;if(networkTick>=.05){networkTick=0;COC_LAN.send({type:'state',x:cam.position.x,z:cam.position.z,y:cam.position.y,yaw,pitch,hp,alive:hp>0,skin:loadout.skin,team:localNetTeam})}}hud();
 }
 function clearLoot(){for(const q of loot)sc.remove(q.group);loot=[];lootTarget=null;$('pick').style.display='none';$('slotHud').style.display='none'}
 function makePlane(){const g=new T.Group(),body=col('#dce5ed',.38,.55),navy=col('#173c60',.35,.55),orange=col('#e87527',.42,.25),glass=col('#5bb4d6',.18,.5);const f=mesh(new T.CylinderGeometry(.72,.88,10,16),body,0,0,0,g);f.rotation.z=Math.PI/2;const nose=mesh(new T.ConeGeometry(.72,2.3,16),body,6,0,0,g);nose.rotation.z=-Math.PI/2;box(3.2,.16,18,navy,0,.05,0,g);box(2.4,.12,6,orange,-3.8,.1,0,g);box(1.1,.12,4,navy,-4.8,.2,0,g);box(.18,1.8,3,orange,-4.3,.8,0,g);for(const z of[-.55,.55])mesh(new T.BoxGeometry(2.2,.65,1.3),glass,1.2,.35,z,g);return g}
@@ -531,7 +532,7 @@ async function start(m){try{
  requestLandscape();
  if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}
  run=false;firing=false;
- [...foes,...allies,...remotePlayers.values()].forEach(f=>sc.remove(f));foes=[];allies=[];remotePlayers.clear();allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;
+ [...foes,...allies,...remotePlayers.values()].forEach(f=>sc.remove(f));foes=[];allies=[];remotePlayers.clear();remoteTeams.clear();allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;inventory=[4,null];teamInventory=[loadout.teamGun];activeSlot=0;knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];if(gameMode==='battle-royale')equip(4);else equip(loadout.teamGun);$('slotHud').style.display='block';updateSlotText();
  $('msg').textContent=gameMode==='team'?'در حال بارگذاری نقشه مولتی‌پلیر...':'در حال آماده‌سازی...';
  if(gameMode==='team')await loadMultiplayerMap();else loadBattleMap();
@@ -566,7 +567,7 @@ $('wheelOpen').onclick=()=>{showPanel('wheelPanel');$('wheelPrize').textContent=
 $('preparePanel').querySelectorAll('select').forEach(()=>{});$('loadoutOpen').onclick=()=>{const isBR=gameMode==='battle-royale';$('teamLoadout').style.display=isBR?'none':'block';$('brLoadout').style.display=isBR?'block':'none';$('playerSkin').value=loadout.skin;$('teamGun').value=loadout.teamGun;$('knifeSkin').value=loadout.knife;$('chuteSkin').value=loadout.chute;showPanel('preparePanel')};
 $('loadoutClose').onclick=()=>{loadout={skin:+$('playerSkin').value,teamGun:+$('teamGun').value,knife:+$('knifeSkin').value,chute:+$('chuteSkin').value};localStorage.setItem('cocLoadout',JSON.stringify(loadout));teamInventory=[loadout.teamGun];knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];applyPlayerSkin();if(typeof applyLobbySkin==='function')applyLobbySkin();backLobby()};
 $('settingsOpen').onclick=()=>{showPanel('settingsPanel');$('sens').value=Math.round(lookSensitivity*1000);$('hudToggle').checked=showHUD};$('sens').oninput=e=>lookSensitivity=Number(e.target.value)/1000;$('hudToggle').onchange=e=>showHUD=e.target.checked;
-$('go').onclick=()=>{networkMode=false;COC_LAN.close();gameMode='team';showPanel('modePanel');$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='اتصال محلی با هات‌اسپات · بدون اینترنت · حداکثر ۸ بازیکن';$('squadPanel').style.display='none';let panel=$('lanControls');if(!panel){panel=document.createElement('div');panel.id='lanControls';panel.style.cssText='display:grid;gap:12px;width:min(92vw,440px);margin:12px auto';panel.innerHTML='<button id="hostLan" class="goldAction">ساخت اتاق روی این گوشی</button><input id="hostIp" placeholder="IP گوشی میزبان مثل 192.168.43.1" style="padding:14px;border-radius:10px;border:1px solid #526477;background:#101d2d;color:white;font-size:16px"><button id="joinLan" class="goldAction">ورود به اتاق دوست</button><p id="lanStatus" class="panelHint">برای بازی محلی، همه به یک هات‌اسپات وصل باشند.</p>'; $('modePanel').appendChild(panel)};const status=t=>{$('lanStatus').textContent=t};$('hostLan').onclick=async()=>{try{$('hostLan').disabled=true;status('در حال راه‌اندازی اتاق...');const address=await COC_LAN.host();networkMode=true;localNetId=COC_LAN.getId();status('اتاق ساخته شد؛ IP میزبان: '+address+' · دوستان همین IP را وارد کنند.');backLobby();await start(0)}catch(e){status(e.message||'ساخت اتاق ناموفق بود')}finally{$('hostLan').disabled=false}};$('joinLan').onclick=async()=>{try{$('joinLan').disabled=true;status('در حال اتصال...');await COC_LAN.join($('hostIp').value);networkMode=true;localNetId=COC_LAN.getId();backLobby();await start(0)}catch(e){status(e.message||'اتصال ناموفق بود')}finally{$('joinLan').disabled=false}}};
+$('go').onclick=()=>{networkMode=false;COC_LAN.close();gameMode='team';showPanel('modePanel');$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='اتصال محلی با هات‌اسپات · بدون اینترنت · حداکثر ۸ بازیکن';$('squadPanel').style.display='none';let panel=$('lanControls');if(!panel){panel=document.createElement('div');panel.id='lanControls';panel.style.cssText='display:grid;gap:12px;width:min(92vw,440px);margin:12px auto';panel.innerHTML='<button id="hostLan" class="goldAction">ساخت اتاق روی این گوشی</button><input id="hostIp" placeholder="IP گوشی میزبان مثل 192.168.43.1" style="padding:14px;border-radius:10px;border:1px solid #526477;background:#101d2d;color:white;font-size:16px"><button id="joinLan" class="goldAction">ورود به اتاق دوست</button><p id="lanStatus" class="panelHint">برای بازی محلی، همه به یک هات‌اسپات وصل باشند.</p>'; $('modePanel').appendChild(panel)};const status=t=>{$('lanStatus').textContent=t};$('hostLan').onclick=async()=>{try{$('hostLan').disabled=true;status('در حال راه‌اندازی اتاق...');const address=await COC_LAN.host();networkMode=true;localNetId=COC_LAN.getId();localNetTeam=COC_LAN.getTeam();status('اتاق ساخته شد؛ IP میزبان: '+address+' · دوستان همین IP را وارد کنند.');backLobby();await start(0)}catch(e){status(e.message||'ساخت اتاق ناموفق بود')}finally{$('hostLan').disabled=false}};$('joinLan').onclick=async()=>{try{$('joinLan').disabled=true;status('در حال اتصال...');await COC_LAN.join($('hostIp').value);networkMode=true;localNetId=COC_LAN.getId();localNetTeam=COC_LAN.getTeam();backLobby();await start(0)}catch(e){status(e.message||'اتصال ناموفق بود')}finally{$('joinLan').disabled=false}}};
 $('brOpen').onclick=()=>{gameMode='battle-royale';showPanel('modePanel');$('modeTitle').textContent='بتل رویال';$('modeDesc').textContent='۱۰۰ بازیکن · نقشه چهارفصل کوهستانی';$('squadPanel').style.display='flex'};
 $('soloBtn').onclick=()=>{backLobby();startBattle(1)};$('duoBtn').onclick=()=>{backLobby();startBattle(2)};$('quadBtn').onclick=()=>{backLobby();startBattle(4)};
 W.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=w.n;$('teamGun').appendChild(o)});renderProfile();$('playMain').onclick=()=>{$('go').click()};
