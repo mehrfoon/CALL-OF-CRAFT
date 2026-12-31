@@ -529,7 +529,7 @@ function rewardKill(){profile.kills++;profile.coins+=15;addXP(10)}
 function rewardWin(){profile.wins++;profile.coins+=300;addXP(100)}
 function showPanel(id){['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>$(x).style.display='none');$('lobby').style.display='none';$(id).style.display='block';renderProfile()}
 function backLobby(){['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>$(x).style.display='none');$('lobby').style.display='block';if(lobbyOperator)lobbyOperator.visible=true;}
-$('enterLobby').onclick=()=>{$('entryGate').style.display='none';$('lobby').style.display='block';if(lobbyOperator)lobbyOperator.visible=true;renderProfile()};
+$('enterLobby').onclick=()=>{requestLandscape();$('entryGate').style.display='none';$('lobby').style.display='block';if(lobbyOperator)lobbyOperator.visible=true;renderProfile()};
 document.querySelectorAll('.backLobby').forEach(b=>b.onclick=backLobby);
 $('profileOpen').onclick=()=>{showPanel('profilePanel');renderInventory('guns')};$('profileInventory').onclick=$('profileOpen').onclick;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderInventory(b.dataset.tab));
