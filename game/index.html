@@ -519,13 +519,14 @@ function soldier(x,z,ally){
  const g=new T.Group(),look=(ally?teamLooks:enemyLooks)[Math.floor(R()*6)];
  const uniform=col(look.armor),helmet=col(look.helmet),pack=col(look.pack),accent=col(look.mark,.65,.15);
  const soft=(w,h,d,mat,px,py,pz)=>{const o=mesh(new T.SphereGeometry(1,16,12),mat,px,py,pz,g);o.scale.set(w/2,h/2,d/2);return o};
+ const capsule=(r,len,mat,px,py,pz,rz=0)=>{const q=new T.Group();g.add(q);q.position.set(px,py,pz);q.rotation.z=rz;const stem=new T.Mesh(new T.CylinderGeometry(r,r,len,14),mat);q.add(stem);for(const y of[-len/2,len/2]){const cap=new T.Mesh(new T.SphereGeometry(r,14,10),mat);cap.position.y=y;q.add(cap)}return q};
  // Rounded boots, articulated legs and knee protection.
  for(const side of[-1,1]){
-  const hip=mesh(new T.CapsuleGeometry(.105,.43,4,10),uniform,side*.16,.52,0,g);hip.rotation.x=.04;
+  const hip=capsule(.105,.43,uniform,side*.16,.52,0);hip.rotation.x=.04;
   soft(.24,.16,.3,vest,side*.16,.32,.025);
   soft(.29,.15,.4,steel,side*.16,.1,.09);
   soft(.23,.2,.25,accent,side*.16,.62,.14);
-  const arm=mesh(new T.CapsuleGeometry(.105,.43,4,10),uniform,side*.39,1.19,.02,g);arm.rotation.z=-side*.18;
+  const arm=capsule(.105,.43,uniform,side*.39,1.19,.02,-side*.18);
   soft(.27,.24,.29,accent,side*.39,1.42,.025);
   soft(.19,.18,.2,vest,side*.42,.88,.1);
   const glove=mesh(new T.SphereGeometry(.105,14,10),vest,side*.43,.78,.12,g);glove.scale.set(.85,1.1,.8);
@@ -536,10 +537,10 @@ function soldier(x,z,ally){
  soft(.5,.19,.12,pack,0,1.51,.12);
  // Rounded magazine pouches, straps, radio and shoulder patches.
  for(let p=0;p<3;p++){
-  const pouch=mesh(new T.CapsuleGeometry(.055,.095,3,8),pack,-.17+p*.17,1.19,.22,g);pouch.rotation.z=Math.PI/2;
+  const pouch=capsule(.055,.095,pack,-.17+p*.17,1.19,.22,Math.PI/2);
   soft(.07,.12,.035,accent,-.29+p*.58,1.42,.16);
  }
- const strap=mesh(new T.CapsuleGeometry(.025,.48,3,7),accent,-.2,1.28,.205,g);strap.rotation.z=-.28;
+ const strap=capsule(.025,.48,accent,-.2,1.28,.205,-.28);
  const radio=soft(.1,.2,.07,pack,.29,1.42,.12);
  // Neck, face, goggles and a rounded combat helmet.
  mesh(new T.CylinderGeometry(.105,.12,.16,14),vest,0,1.69,0,g);
