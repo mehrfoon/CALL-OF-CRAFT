@@ -263,20 +263,22 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="./lan-multiplayer.js" onerror="window.__gameBootError('فایل اتصال محلی پیدا نشد.')"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});let lookSensitivity=.005,showHUD=true;let loadout={skin:0,teamGun:0,knife:0,chute:0};try{const saved=JSON.parse(localStorage.getItem("cocLoadout")||"null");if(saved)loadout={...loadout,...saved}}catch(e){}
-const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
-ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
+const memGB=navigator.deviceMemory||3,cores=navigator.hardwareConcurrency||4,lowEnd=memGB<=3||cores<=4,midEnd=!lowEnd&&(memGB<=6||cores<=6),quality=lowEnd?'balanced':midEnd?'high':'ultra';
+const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio||1,lowEnd?1.25:midEnd?1.5:1.85));
+ren.shadowMap.enabled=true;ren.shadowMap.type=lowEnd?T.PCFShadowMap:T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.18;
+const maxAniso=ren.capabilities.getMaxAnisotropy();
 document.body.prepend(ren.domElement);
-const sc=new T.Scene();sc.background=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#3d7cc9');l.addColorStop(.55,'#b9cbd8');g.fillStyle=l;g.fillRect(0,0,2,256);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();sc.fog=new T.Fog('#b9cbd8',30,90);
+const sc=new T.Scene();sc.background=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#3d7cc9');l.addColorStop(.55,'#b9cbd8');g.fillStyle=l;g.fillRect(0,0,2,256);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();sc.fog=new T.Fog('#b9cbd8',lowEnd?34:42,lowEnd?108:138);
 const cam=new T.PerspectiveCamera(72,1,.05,200);cam.rotation.order='YXZ';sc.add(cam);
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.zoom=cam.aspect<1?.75:1;cam.updateProjectionMatrix()}
 addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));if(window.visualViewport)visualViewport.addEventListener('resize',size);size();
 sc.add(new T.HemisphereLight('#dce9ff','#6b5a45',.75));
-const sun=new T.DirectionalLight('#ffe6bd',1.6);sun.position.set(18,30,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
-Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:90});sc.add(sun);
+const sun=new T.DirectionalLight('#ffe6bd',1.6);sun.position.set(18,30,10);sun.castShadow=true;const shadowSize=lowEnd?1024:midEnd?1536:2048;sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;
+Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:.5,far:110});sc.add(sun);
 function tex(base,draw,rep){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
  g.fillStyle=base;g.fillRect(0,0,256,256);
  for(let i=0;i<5000;i++){g.fillStyle=R()<.5?'#0002':'#fff1';g.fillRect(R()*256,R()*256,1+R()*3,1+R()*3)}
- draw(g);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=8;
+ draw(g);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(maxAniso,lowEnd?2:midEnd?4:8);
  return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.02,roughness:.85})}
 const ground=tex('#9a8a6c',g=>{},20),
 brick=tex('#a0715a',g=>{g.fillStyle='#d8cbb8';for(let y=0;y<256;y+=32){g.fillRect(0,y,256,3);for(let x=y%64?32:0;x<256;x+=64)g.fillRect(x,y,3,32)}},2),
