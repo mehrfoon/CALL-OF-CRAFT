@@ -518,26 +518,41 @@ const enemyLooks=[
 function soldier(x,z,ally){
  const g=new T.Group(),look=(ally?teamLooks:enemyLooks)[Math.floor(R()*6)];
  const uniform=col(look.armor),helmet=col(look.helmet),pack=col(look.pack),accent=col(look.mark,.65,.15);
+ const soft=(w,h,d,mat,px,py,pz)=>{const o=mesh(new T.SphereGeometry(1,16,12),mat,px,py,pz,g);o.scale.set(w/2,h/2,d/2);return o};
+ // Rounded boots, articulated legs and knee protection.
  for(const side of[-1,1]){
-  cyl(.13,.85,uniform,side*.16,.43,0,g);
-  cyl(.085,.65,uniform,side*.38,1.18,.08,g).rotation.x=-.5;
-  // Distinct shoulder armor and knee pads.
-  box(.22,.2,.25,accent,side*.34,1.38,.02,g);
-  box(.2,.13,.22,vest,side*.16,.34,.04,g);
+  const hip=mesh(new T.CapsuleGeometry(.105,.43,4,10),uniform,side*.16,.52,0,g);hip.rotation.x=.04;
+  soft(.24,.16,.3,vest,side*.16,.32,.025);
+  soft(.29,.15,.4,steel,side*.16,.1,.09);
+  soft(.23,.2,.25,accent,side*.16,.62,.14);
+  const arm=mesh(new T.CapsuleGeometry(.105,.43,4,10),uniform,side*.39,1.19,.02,g);arm.rotation.z=-side*.18;
+  soft(.27,.24,.29,accent,side*.39,1.42,.025);
+  soft(.19,.18,.2,vest,side*.42,.88,.1);
+  const glove=mesh(new T.SphereGeometry(.105,14,10),vest,side*.43,.78,.12,g);glove.scale.set(.85,1.1,.8);
  }
- box(.56,.68,.32,uniform,0,1.2,0,g);
- box(.6,.45,.38,vest,0,1.25,0,g);
- // Chest rig, radio pouch and a team-colored shoulder stripe.
- box(.44,.3,.08,pack,0,1.3,.205,g);
- for(let p=0;p<3;p++)box(.09,.13,.055,accent,-.15+p*.15,1.29,.26,g);
- mesh(new T.SphereGeometry(.18,16,12),skin,0,1.72,0,g).userData.head=true;
- // Helmet silhouette varies subtly between operators.
- const hat=mesh(new T.SphereGeometry(.225,12,8),helmet,0,1.82,0,g);
- hat.scale.set(1.12,.58,1.08);
- box(.34,.055,.26,accent,0,1.78,.14,g);
- // Backpack and antenna distinguish the rear silhouette.
- box(.3,.43,.18,pack,0,1.25,-.25,g);
- cyl(.018,.38,steel,.12,1.68,-.34,g);
+ // Anatomical torso and curved tactical plate carrier.
+ const torso=soft(.57,.78,.37,uniform,0,1.22,0);
+ const carrier=soft(.62,.53,.39,vest,0,1.27,.035);
+ soft(.5,.19,.12,pack,0,1.51,.12);
+ // Rounded magazine pouches, straps, radio and shoulder patches.
+ for(let p=0;p<3;p++){
+  const pouch=mesh(new T.CapsuleGeometry(.055,.095,3,8),pack,-.17+p*.17,1.19,.22,g);pouch.rotation.z=Math.PI/2;
+  soft(.07,.12,.035,accent,-.29+p*.58,1.42,.16);
+ }
+ const strap=mesh(new T.CapsuleGeometry(.025,.48,3,7),accent,-.2,1.28,.205,g);strap.rotation.z=-.28;
+ const radio=soft(.1,.2,.07,pack,.29,1.42,.12);
+ // Neck, face, goggles and a rounded combat helmet.
+ mesh(new T.CylinderGeometry(.105,.12,.16,14),vest,0,1.69,0,g);
+ const face=mesh(new T.SphereGeometry(.18,18,14),skin,0,1.83,.015,g);face.userData.head=true;
+ soft(.3,.19,.27,vest,0,1.78,.13);
+ const hat=mesh(new T.SphereGeometry(.235,20,14),helmet,0,1.98,-.015,g);hat.scale.set(1.12,.7,1.08);
+ soft(.38,.055,.29,accent,0,1.91,.13);
+ const goggles=soft(.29,.075,.045,steel,0,1.86,.18);
+ for(const side of[-1,1])soft(.1,.13,.09,helmet,side*.22,1.84,0);
+ // Rounded field backpack with side straps and antenna.
+ soft(.34,.48,.22,pack,0,1.22,-.24);
+ for(const side of[-1,1])soft(.08,.32,.12,accent,side*.19,1.22,-.29);
+ const antenna=mesh(new T.CylinderGeometry(.012,.016,.38,8),steel,.12,1.62,-.35,g);
  const rf=new T.Group();g.add(rf);buildGun(ally?1:0,rf);rf.rotation.y=Math.PI;rf.position.set(.14,1.22,.42);rf.scale.setScalar(1.25);
  const mf=mesh(new T.SphereGeometry(.09,8,8),flashM,.14,1.25,ally?.85:1.2,g);mf.visible=false;
  if(ally)mesh(new T.ConeGeometry(.12,.22,4),tag,0,2.3,0,g).rotation.x=Math.PI;
