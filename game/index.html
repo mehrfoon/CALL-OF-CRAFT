@@ -8,7 +8,7 @@ div{text-shadow:0 1px 3px #000}
 #menu{inset:0;z-index:1000}
 #hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire{pointer-events:none}
 #sw,#jump,#slide,#rel,#fire{pointer-events:auto;touch-action:manipulation}
-#hudEditBar{display:none}body.hudEditing #sw,body.hudEditing #jump,body.hudEditing #slide,body.hudEditing #rel,body.hudEditing #fire,body.hudEditing #pick,body.hudEditing #slotHud,body.hudEditing #openChute{pointer-events:auto!important;touch-action:none!important;z-index:2100!important;outline:2px dashed #f4c45e;outline-offset:3px;opacity:.94}body.hudEditing #joy{display:none!important}
+#hudEditBar{display:none}body.hudEditing #sw,body.hudEditing #jump,body.hudEditing #slide,body.hudEditing #rel,body.hudEditing #fire,body.hudEditing #pick,body.hudEditing #slotHud,body.hudEditing #openChute,body.hudEditing #jumpPlane,body.hudEditing #x{pointer-events:auto!important;touch-action:none!important;z-index:2100!important;outline:2px dashed #f4c45e;outline-offset:3px;opacity:.94}body.hudEditing #pick{display:block!important}body.hudEditing #slotHud{display:block!important}body.hudEditing #openChute,body.hudEditing #jumpPlane{display:block!important}body.hudEditing #x{pointer-events:auto!important}body.hudEditing #joy{display:none!important}
 #menu,#menu *{box-sizing:border-box}
 #menu .subPanel{pointer-events:auto}
 #menu .subPanel button,#menu .lobby button{pointer-events:auto;touch-action:manipulation}
@@ -736,7 +736,7 @@ $('wheelOpen').onclick=()=>{showPanel('wheelPanel');$('wheelPrize').textContent=
 $('preparePanel').querySelectorAll('select').forEach(()=>{});$('loadoutOpen').onclick=()=>{const isBR=gameMode==='battle-royale';$('teamLoadout').style.display=isBR?'none':'block';$('brLoadout').style.display=isBR?'block':'none';$('playerSkin').value=loadout.skin;$('teamGun').value=loadout.teamGun;$('knifeSkin').value=loadout.knife;$('chuteSkin').value=loadout.chute;showPanel('preparePanel')};
 $('loadoutClose').onclick=()=>{loadout={skin:+$('playerSkin').value,teamGun:+$('teamGun').value,knife:+$('knifeSkin').value,chute:+$('chuteSkin').value};localStorage.setItem('cocLoadout',JSON.stringify(loadout));teamInventory=[loadout.teamGun];knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];applyPlayerSkin();if(typeof applyLobbySkin==='function')applyLobbySkin();backLobby()};
 $('settingsOpen').onclick=()=>{showPanel('settingsPanel');$('sens').value=Math.round(lookSensitivity*1000);$('hudToggle').checked=showHUD};$('sens').oninput=e=>lookSensitivity=Number(e.target.value)/1000;$('hudToggle').onchange=e=>{showHUD=e.target.checked;document.body.classList.toggle('noHud',!showHUD)};
-const HUD_LAYOUT_IDS=['sw','jump','slide','rel','fire','pick','slotHud','openChute','jumpPlane'];
+const HUD_LAYOUT_IDS=['sw','jump','slide','rel','fire','pick','slotHud','openChute','jumpPlane','x'];
 let hudEditReturn='settingsPanel',hudSaved={};try{hudSaved=JSON.parse(localStorage.getItem('cocHudLayout')||'{}')||{}}catch(e){hudSaved={}}
 function applyHudLayout(){HUD_LAYOUT_IDS.forEach(id=>{const el=$(id),p=hudSaved[id];if(!el||!p)return;el.style.left=(p.x*innerWidth)+'px';el.style.top=(p.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none'})}
 function storeHudLayout(){HUD_LAYOUT_IDS.forEach(id=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();if(r.width&&r.height)hudSaved[id]={x:Math.max(0,Math.min(1,r.left/innerWidth)),y:Math.max(0,Math.min(1,r.top/innerHeight))}});localStorage.setItem('cocHudLayout',JSON.stringify(hudSaved))}
