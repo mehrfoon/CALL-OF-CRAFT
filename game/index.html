@@ -315,13 +315,22 @@ function buildOutpost(cx,cz,w,d,wallMat,floorMat,roofMat){
 function tree(x,z){walls.push(cyl(.35,3.2,bark,x,1.6,z,world));solid.push([x-.35,x+.35,z-.35,z+.35]);
  for(let i=0;i<7;i++){const l=mesh(leafG,leaf[i%3],x+R()*2.4-1.2,3.2+R()*1.8,z+R()*2.4-1.2,world);l.scale.setScalar(.7+R()*.7);l.rotation.set(R()*3,R()*3,0)}}
 function battleHeight(x,z){
+ // Distributed, smooth mountain ranges across all four seasonal regions.
  const peak=(cx,cz,h,r)=>h*Math.exp(-((x-cx)*(x-cx)+(z-cz)*(z-cz))/(2*r*r));
- return peak(125,125,42,68)+peak(265,265,68,88)+peak(410,405,52,72)+peak(330,180,22,58);
+ const ridges=
+  peak(-330,-285,34,92)+peak(-165,-365,22,78)+
+  peak(175,-315,46,105)+peak(345,-125,30,82)+
+  peak(-355,145,38,105)+peak(-205,350,48,112)+
+  peak(105,145,40,92)+peak(285,315,66,118)+
+  peak(420,405,38,85)+peak(-20,-35,13,125);
+ const rolling=2.2*Math.sin(x*.018)*Math.cos(z*.016)+1.2*Math.sin((x+z)*.027);
+ return Math.max(0,ridges+rolling);
 }
 function buildBattleTerrain(){
- const geo=new T.BufferGeometry(),pos=[],idx=[],steps=76,size=500;
+ // A single continuous terrain mesh spans the complete 1,000 x 1,000 island.
+ const geo=new T.BufferGeometry(),pos=[],idx=[],steps=112,size=1000;
  for(let iz=0;iz<=steps;iz++)for(let ix=0;ix<=steps;ix++){
-  const x=40+size*ix/steps,z=40+size*iz/steps;
+  const x=-500+size*ix/steps,z=-500+size*iz/steps;
   pos.push(x,battleHeight(x,z)-.7,z);
   if(ix<steps&&iz<steps){const a=iz*(steps+1)+ix,b=a+1,c=a+steps+1,d=c+1;idx.push(a,c,b,b,c,d)}
  }
