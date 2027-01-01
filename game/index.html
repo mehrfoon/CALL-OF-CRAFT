@@ -1,4 +1,4 @@
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:sans-serif;color:#fff;user-select:none;touch-action:none}
 canvas{display:block}
@@ -192,9 +192,10 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 #menu .subPanel button{z-index:220!important;pointer-events:auto!important}
 #cocBootNotice{position:fixed;z-index:5000;left:10px;right:10px;bottom:10px;max-width:650px;margin:auto;padding:10px 13px;background:#351b18;color:#ffe5d8;border:1px solid #ff8b67;border-radius:8px;font:13px/1.7 sans-serif;direction:rtl;display:none;pointer-events:none}
 </style>
+<link rel="stylesheet" href="./fix.css">
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
-<div id="menu" class="menuRoot">
+<div id="menu" class="menuRoot"><div id="msg" role="status"></div>
  <section id="entryGate" class="entryGate"><div class="gateShade"></div><div class="gateBrand">CALL <em>OF</em> CRAFT</div><div class="gateSub">TACTICAL COMBAT EXPERIENCE</div><input id="firstPlayerName" class="firstPlayerName" maxlength="18" autocomplete="nickname" placeholder="نام اپراتور را وارد کن" aria-label="نام اپراتور"><button id="enterLobby" class="startGame">START GAME</button><small class="gateNameHint">نام بازیکن برای ساخت پروفایل محلی الزامی است</small><div class="gateFoot">MOBILE • PC • FPS</div></section>
  <section id="lobby" class="lobby" style="display:none">
   <header class="topbar"><div class="brandSmall">COC <span>CALL OF CRAFT</span></div><div class="wallet"><span class="coinIcon">COC</span><b id="coinBalance">۰</b><button id="shopQuick" class="plusBtn">+</button></div><button id="settingsOpen" class="gear" aria-label="تنظیمات">⚙</button></header>
@@ -221,8 +222,8 @@ window.__mapFallback=function(map){if(typeof window.__startMap==='function')wind
 document.addEventListener('DOMContentLoaded',function(){
  var a=document.getElementById('go'),b=document.getElementById('go2');
  var start=document.getElementById('enterLobby');
- if(start)start.addEventListener('click',function(e){var input=document.getElementById('firstPlayerName'),name=input&&input.value.trim(),gate=document.getElementById('entryGate'),lobby=document.getElementById('lobby');if(!name||name.length<2){e.preventDefault();e.stopImmediatePropagation();if(input){input.focus();input.style.borderColor='#ff6868'}alert('اول نام اپراتورت را وارد کن (حداقل ۲ حرف).');return;}try{var p=JSON.parse(localStorage.getItem('cocProfile')||'{}');p.name=name.slice(0,18);localStorage.setItem('cocProfile',JSON.stringify(p));}catch(err){}if(gate)gate.style.display='none';if(lobby)lobby.style.display='block';if(typeof requestLandscape==='function')requestLandscape();if(typeof renderProfile==='function')renderProfile();if(window.lobbyOperator)window.lobbyOperator.visible=true;},{capture:true});
- if(a)a.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(0);});
+ if(false)start.addEventListener('click',function(e){var input=document.getElementById('firstPlayerName'),name=input&&input.value.trim(),gate=document.getElementById('entryGate'),lobby=document.getElementById('lobby');if(!name||name.length<2){e.preventDefault();e.stopImmediatePropagation();if(input){input.focus();input.style.borderColor='#ff6868'}alert('اول نام اپراتورت را وارد کن (حداقل ۲ حرف).');return;}try{var p=JSON.parse(localStorage.getItem('cocProfile')||'{}');p.name=name.slice(0,18);localStorage.setItem('cocProfile',JSON.stringify(p));}catch(err){}if(gate)gate.style.display='none';if(lobby)lobby.style.display='block';if(typeof requestLandscape==='function')requestLandscape();if(typeof renderProfile==='function')renderProfile();if(window.lobbyOperator)window.lobbyOperator.visible=true;},{capture:true});
+ 
  if(b)b.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(1);});
 });
 </script>
@@ -256,9 +257,9 @@ document.addEventListener('DOMContentLoaded',function(){
  refresh();
 });
 </script>
-<script src="/CALL-OF-CRAFT/game/three.min.js" onerror="window.__gameBootError('فایل موتور Three.js بارگذاری نشد؛ صفحه را از آدرس رسمی بازی باز کن.')"></script>
-<script src="/CALL-OF-CRAFT/game/GLTFLoader.js" onerror="window.__gameBootError('فایل آفلاین بارگذار نقشه پیدا نشد؛ فایل‌های بازی را دوباره دریافت کن.')"></script>
-<script src="/CALL-OF-CRAFT/game/lan-multiplayer.js" onerror="window.__gameBootError('فایل اتصال محلی پیدا نشد.')"></script>
+<script src="./three.min.js" onerror="window.__gameBootError('فایل موتور Three.js بارگذاری نشد؛ صفحه را از آدرس رسمی بازی باز کن.')"></script>
+<script src="./GLTFLoader.js" onerror="window.__gameBootError('فایل آفلاین بارگذار نقشه پیدا نشد؛ فایل‌های بازی را دوباره دریافت کن.')"></script>
+<script src="./lan-multiplayer.js" onerror="window.__gameBootError('فایل اتصال محلی پیدا نشد.')"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,R=Math.random,fa=n=>n.toLocaleString('fa-IR',{useGrouping:false});let lookSensitivity=.005,showHUD=true;let loadout={skin:0,teamGun:0,knife:0,chute:0};try{const saved=JSON.parse(localStorage.getItem("cocLoadout")||"null");if(saved)loadout={...loadout,...saved}}catch(e){}
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
@@ -266,8 +267,8 @@ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncod
 document.body.prepend(ren.domElement);
 const sc=new T.Scene();sc.background=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#3d7cc9');l.addColorStop(.55,'#b9cbd8');g.fillStyle=l;g.fillRect(0,0,2,256);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();sc.fog=new T.Fog('#b9cbd8',30,90);
 const cam=new T.PerspectiveCamera(72,1,.05,200);cam.rotation.order='YXZ';sc.add(cam);
-function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();
+function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.zoom=cam.aspect<1?.75:1;cam.updateProjectionMatrix()}
+addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));if(window.visualViewport)visualViewport.addEventListener('resize',size);size();
 sc.add(new T.HemisphereLight('#dce9ff','#6b5a45',.75));
 const sun=new T.DirectionalLight('#ffe6bd',1.6);sun.position.set(18,30,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
 Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:90});sc.add(sun);
@@ -433,7 +434,7 @@ function buildGun(i,g){const L=W[i].len,fur=i==0||i==2?gwood:poly;if(i===4){tube
  else side([[-.13,.065],[-.1,.065],[-.11,.095],[-.125,.095]],.022,steel,g);
 }
 const gun=new T.Group();cam.add(gun);gun.position.set(.22,-.22,-.5);
-knifeGroup=new T.Group();cam.add(knifeGroup);knifeGroup.position.set(.25,-.25,-.48);knifeGroup.visible=false;
+const knifeGroup=new T.Group();cam.add(knifeGroup);knifeGroup.position.set(.25,-.25,-.48);knifeGroup.visible=false;
 const knifeHandle=mesh(new T.BoxGeometry(.055,.07,.2),gwood,0,-.015,0,knifeGroup);knifeHandle.rotation.x=-.2;
 const knifeBlade=mesh(new T.ConeGeometry(.045,.34,4),steel,0,.12,-.13,knifeGroup);knifeBlade.rotation.x=Math.PI/2;
 // Detailed first-person operator sleeves, gloves and tactical wrist gear.
@@ -468,7 +469,7 @@ const flash=mesh(new T.SphereGeometry(.05,8,8),flashM,0,.02,0,gun);flash.visible
 const models=W.map((w,i)=>{const g=new T.Group();gun.add(g);
  buildGun(i,g);box(.075,.075,.24,blue,.045,-.14,.2,g).rotation.x=-.3;box(.06,.07,.08,skin,0,-.1,.1,g);box(.07,.06,.09,skin,-.02,-.055,-.3,g);box(.065,.065,.28,blue,-.1,-.12,-.17,g).rotation.y=-.6;
  return g});
-let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],teamInventory=[0],activeSlot=0,lootTarget=null,aiClock=0,knifeGroup=null,knifeCooldown=0;let networkMode=false,localNetId=null,localNetTeam=0,remotePlayers=new Map(),remoteTeams=new Map(),networkTick=0;
+let foes=[],allies=[],allyRespawns=[],ammo,wi=0,hp,score,wave,gameMode='team',run=false,yaw=0,pitch=0,mx=0,my=0,cool=0,reload=0,firing=false,t=0,mapId=0;let squadSize=1,brPhase='ground',plane=null,planeX=-34,dropVelocity=0,loot=[],inventory=[4,null],teamInventory=[0],activeSlot=0,lootTarget=null,aiClock=0,knifeCooldown=0;let networkMode=false,localNetId=null,localNetTeam=0,remotePlayers=new Map(),remoteTeams=new Map(),networkTick=0;
 function updateSlotText(){if(!$('slotText'))return;const inv=gameMode==='battle-royale'?inventory:teamInventory;if(gameMode==='team'){$('slotText').textContent=(activeSlot===0?'▶ ':'')+'تفنگ: '+W[inv[0]].n+'  |  '+(activeSlot===2?'▶ ':'')+'چاقو';return}$('slotText').textContent=(activeSlot===0?'▶ ':'')+'۱: '+(inv[0]===null?'خالی':W[inv[0]].n)+'  |  '+(activeSlot===1?'▶ ':'')+'۲: '+(inv[1]===null?'خالی':W[inv[1]].n)+'  |  '+(activeSlot===2?'▶ ':'')+'چاقو'}
 function equip(i){const inv=gameMode==='battle-royale'?inventory:teamInventory;if(!inv.includes(i))return;wi=i;activeSlot=inv.indexOf(i);reload=0;cool=.3;models.forEach((g,j)=>g.visible=i==j);if(knifeGroup)knifeGroup.visible=false;flash.position.z=-.22-W[i].len;cam.fov=72;cam.updateProjectionMatrix();updateSlotText()}
 function equipKnife(){activeSlot=2;models.forEach(g=>g.visible=false);if(knifeGroup)knifeGroup.visible=true;reload=0;cam.fov=72;cam.updateProjectionMatrix();updateSlotText()}
@@ -639,8 +640,8 @@ function update(dt){
  aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if((gameMode==='battle-royale'&&brPhase==='ground')||gameMode==='team')updateLoot();if(knifeCooldown>0)knifeCooldown-=dt;
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
- if(!foes.length&&!networkMode){if(gameMode==='battle-royale'){run=false;firing=false;if(lobbyOperator)lobbyOperator.visible=false;rewardWin();$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}else{hp=Math.min(100,hp+25);spawn()}}
- if(hp<=0){run=false;firing=false;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}
+ if(!foes.length&&!networkMode&&(gameMode!=='battle-royale'||brPhase==='ground')){if(gameMode==='battle-royale'){run=false;firing=false;lobbyOperator.visible=true;rewardWin();$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}else{hp=Math.min(100,hp+25);spawn()}}
+ if(hp<=0){run=false;firing=false;profile.losses++;saveProfile();lobbyOperator.visible=true;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}
  cam.rotation.set(pitch,yaw,slide>0?.07:0);if(networkMode&&COC_LAN.isConnected()){networkTick+=dt;if(networkTick>=.05){networkTick=0;COC_LAN.send({type:'state',x:cam.position.x,z:cam.position.z,y:cam.position.y,yaw,pitch,hp,alive:hp>0,skin:loadout.skin,team:localNetTeam})}}hud();
 }
 function clearLoot(){for(const q of loot)sc.remove(q.group);loot=[];lootTarget=null;$('pick').style.display='none';$('slotHud').style.display='none'}
@@ -662,7 +663,7 @@ async function start(m){try{
  requestLandscape();
  if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}
  run=false;firing=false;
- [...foes,...allies,...remotePlayers.values()].forEach(f=>sc.remove(f));foes=[];allies=[];remotePlayers.clear();remoteTeams.clear();allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;
+ [...foes,...allies,...remotePlayers.values()].forEach(f=>sc.remove(f));foes=[];allies=[];remotePlayers.clear();remoteTeams.clear();allyRespawns=[];clearLoot();if(plane){sc.remove(plane);plane=null}mapId=m;lobbyOperator.visible=false;$('msg').textContent='';
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;inventory=[4,null];teamInventory=[loadout.teamGun];activeSlot=0;knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];if(gameMode==='battle-royale')equip(4);else equip(loadout.teamGun);$('slotHud').style.display='block';updateSlotText();
  $('msg').textContent=gameMode==='team'?'در حال بارگذاری نقشه مولتی‌پلیر...':'در حال آماده‌سازی...';
  if(gameMode==='team')await loadMultiplayerMap();else loadBattleMap();
@@ -677,7 +678,7 @@ async function start(m){try{
   if(!found)throw new Error('نقطه شروع امن در نقشه پیدا نشد');
  }
  spawn();run=true;$('menu').style.display='none';
- }catch(err){run=false;$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
+ }catch(err){run=false;lobbyOperator.visible=true;$('menu').style.display='flex';$('msg').textContent='خطا در شروع بازی: '+(err&&err.message?err.message:'نامشخص');console.error(err)}}
 const profileDefault={coins:500,xp:0,level:1,kills:0,wins:0,losses:0,name:'OPERATOR',uid:'COC-'+Math.random().toString(36).slice(2,8).toUpperCase(),owned:{guns:[0,4],skins:[0],knives:[0],chutes:[0]},wheel:0};let profile;try{profile={...profileDefault,...JSON.parse(localStorage.getItem('cocProfile')||'{}')};profile.owned={...profileDefault.owned,...(profile.owned||{})}}catch(e){profile={...profileDefault}}let activeTab='guns';
 function saveProfile(){localStorage.setItem('cocProfile',JSON.stringify(profile));renderProfile()}
 function renderProfile(){ $('coinBalance').textContent=fa(profile.coins);$('playerLevel').textContent=fa(profile.level);$('playerXP').textContent=fa(profile.xp);$('profileLevel').textContent=fa(profile.level);$('profileXP').textContent=fa(profile.xp);$('spinCost').textContent=fa(100+profile.wheel*75);$('playerName').textContent=profile.name||'OPERATOR';$('profileName').textContent=profile.name||'OPERATOR';if($('playerNameInput'))$('playerNameInput').value=profile.name||'OPERATOR';if($('localPlayerId'))$('localPlayerId').textContent='شناسه محلی: '+(profile.uid||'COC-LOCAL');if($('lobbyWins'))$('lobbyWins').textContent=fa(profile.wins);if($('lobbyKills'))$('lobbyKills').textContent=fa(profile.kills);if($('profileWins'))$('profileWins').textContent=fa(profile.wins);if($('profileLosses'))$('profileLosses').textContent=fa(profile.losses);if($('profileKills'))$('profileKills').textContent=fa(profile.kills);if($('profileOpen'))$('profileOpen').setAttribute('aria-label',(profile.name||'OPERATOR')+' سطح '+profile.level);}
@@ -690,7 +691,7 @@ $('enterLobby').onclick=()=>{const n=$('firstPlayerName').value.trim();if(n.leng
 document.querySelectorAll('.backLobby').forEach(b=>b.onclick=backLobby);
 $('profileOpen').onclick=(e)=>{e.stopPropagation();const m=$('profileQuickMenu');m.style.display=m.style.display==='none'?'flex':'none'};
 document.addEventListener('click',e=>{const m=$('profileQuickMenu'),p=$('profileOpen');if(m&&!m.contains(e.target)&&!p.contains(e.target))m.style.display='none'});
-document.querySelectorAll('[data-profile-tab]').forEach(b=>b.onclick=()=>{const tab=b.dataset.profileTab;$('profileQuickMenu').style.display='none';showPanel('profilePanel');if(['guns','skins','knives','chutes'].includes(tab))renderInventory(tab);else{const labels={wins:'تعداد بردها',losses:'تعداد باخت‌ها',kills:'تعداد کشتارها'};$('inventoryList').innerHTML='<div class="inventoryItem"><strong>'+labels[tab]+'</strong><small>'+fa(profile[tab]||0)+'</small></div>'}});
+document.querySelectorAll('[data-profile-tab]').forEach(b=>b.onclick=()=>{const tab=b.dataset.profileTab;$('profileQuickMenu').style.display='none';showPanel('profilePanel');if(['guns','skins','knives','chutes'].includes(tab))renderInventory(tab);else if(tab!=='profile'){const labels={wins:'تعداد بردها',losses:'تعداد باخت‌ها',kills:'تعداد کشتارها'};$('inventoryList').innerHTML='<div class="inventoryItem"><strong>'+labels[tab]+'</strong><small>'+fa(profile[tab]||0)+'</small></div>'}});
 $('savePlayerName').onclick=()=>{const name=$('playerNameInput').value.trim();if(!name)return alert('یک نام وارد کن.');profile.name=name.slice(0,18);saveProfile();alert('نام اپراتور ذخیره شد. این پروفایل فعلاً فقط روی همین گوشی است.')};$('profileInventory').onclick=$('profileOpen').onclick;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderInventory(b.dataset.tab));
 function renderInventory(tab){activeTab=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const names={guns:W.map(w=>w.n),skins:['تکاور آبی','نیروی ویژه','استتار جنگلی','استتار بیابانی'],knives:['فولادی','طلایی','مشکی'],chutes:['چتر آبی','چتر قرمز','چتر طلایی','جت‌پک استتار']},owned=profile.owned[tab]||[];$('inventoryList').innerHTML=names[tab].map((n,i)=>'<div class="inventoryItem"><strong>'+n+'</strong><small>'+(owned.includes(i)?'✓ در اختیار داری':'قفل · از فروشگاه قابل تهیه')+'</small></div>').join('')}
@@ -699,9 +700,9 @@ $('shopOpen').onclick=$('shopQuick').onclick=()=>{showPanel('shopPanel');$('shop
 $('wheelOpen').onclick=()=>{showPanel('wheelPanel');$('wheelPrize').textContent='شانس خودت را امتحان کن!'};$('spinButton').onclick=()=>{const cost=100+profile.wheel*75;if(profile.coins<cost)return alert('سکه کافی نداری.');profile.coins-=cost;profile.wheel++;const prizes=[{t:'۲۰۰ COC',coins:200,w:22},{t:'۵۰ COC',coins:50,w:28},{t:'۱۰۰ COC',coins:100,w:24},{t:'اسکین جنگلی',type:'skins',id:2,w:14},{t:'چاقوی مشکی',type:'knives',id:2,w:10},{t:'تفنگ لجندری',type:'guns',id:3,w:2}];let roll=Math.random()*100,p=prizes[0];for(const prize of prizes){roll-=prize.w;if(roll<=0){p=prize;break}}if(p.coins)profile.coins+=p.coins;else if(!profile.owned[p.type].includes(p.id))profile.owned[p.type].push(p.id);$('wheelPrize').textContent='جایزه: '+p.t;saveProfile()};
 $('preparePanel').querySelectorAll('select').forEach(()=>{});$('loadoutOpen').onclick=()=>{const isBR=gameMode==='battle-royale';$('teamLoadout').style.display=isBR?'none':'block';$('brLoadout').style.display=isBR?'block':'none';$('playerSkin').value=loadout.skin;$('teamGun').value=loadout.teamGun;$('knifeSkin').value=loadout.knife;$('chuteSkin').value=loadout.chute;showPanel('preparePanel')};
 $('loadoutClose').onclick=()=>{loadout={skin:+$('playerSkin').value,teamGun:+$('teamGun').value,knife:+$('knifeSkin').value,chute:+$('chuteSkin').value};localStorage.setItem('cocLoadout',JSON.stringify(loadout));teamInventory=[loadout.teamGun];knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];applyPlayerSkin();if(typeof applyLobbySkin==='function')applyLobbySkin();backLobby()};
-$('settingsOpen').onclick=()=>{showPanel('settingsPanel');$('sens').value=Math.round(lookSensitivity*1000);$('hudToggle').checked=showHUD};$('sens').oninput=e=>lookSensitivity=Number(e.target.value)/1000;$('hudToggle').onchange=e=>showHUD=e.target.checked;
-$('go').onclick=()=>{networkMode=false;COC_LAN.close();gameMode='team';showPanel('modePanel');$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='اتصال محلی با هات‌اسپات · بدون اینترنت · حداکثر ۸ بازیکن';$('squadPanel').style.display='none';let panel=$('lanControls');if(!panel){panel=document.createElement('div');panel.id='lanControls';panel.style.cssText='display:grid;gap:12px;width:min(92vw,440px);margin:12px auto';panel.innerHTML='<button id="hostLan" class="goldAction">ساخت اتاق روی این گوشی</button><input id="hostIp" placeholder="IP گوشی میزبان مثل 192.168.43.1" style="padding:14px;border-radius:10px;border:1px solid #526477;background:#101d2d;color:white;font-size:16px"><button id="joinLan" class="goldAction">ورود به اتاق دوست</button><p id="lanStatus" class="panelHint">برای بازی محلی، همه به یک هات‌اسپات وصل باشند.</p>'; $('modePanel').appendChild(panel)};const status=t=>{$('lanStatus').textContent=t};$('hostLan').onclick=async()=>{try{$('hostLan').disabled=true;status('در حال راه‌اندازی اتاق...');const address=await COC_LAN.host();networkMode=true;localNetId=COC_LAN.getId();localNetTeam=COC_LAN.getTeam();alert('اتاق محلی ساخته شد. IP میزبان را برای دوستان بفرست: '+address);backLobby();await start(0)}catch(e){status(e.message||'ساخت اتاق ناموفق بود')}finally{$('hostLan').disabled=false}};$('joinLan').onclick=async()=>{try{$('joinLan').disabled=true;status('در حال اتصال...');await COC_LAN.join($('hostIp').value);networkMode=true;localNetId=COC_LAN.getId();localNetTeam=COC_LAN.getTeam();backLobby();await start(0)}catch(e){status(e.message||'اتصال ناموفق بود')}finally{$('joinLan').disabled=false}}};
-$('brOpen').onclick=()=>{gameMode='battle-royale';showPanel('modePanel');$('modeTitle').textContent='بتل رویال';$('modeDesc').textContent='۱۰۰ بازیکن · نقشه چهارفصل کوهستانی';$('squadPanel').style.display='flex'};
+$('settingsOpen').onclick=()=>{showPanel('settingsPanel');$('sens').value=Math.round(lookSensitivity*1000);$('hudToggle').checked=showHUD};$('sens').oninput=e=>lookSensitivity=Number(e.target.value)/1000;$('hudToggle').onchange=e=>{showHUD=e.target.checked;document.body.classList.toggle('noHud',!showHUD)};
+$('go').onclick=()=>{networkMode=false;COC_LAN.close();gameMode='team';showPanel('modePanel');$('modeTitle').textContent='مولتی‌پلیر تیمی';$('modeDesc').textContent='اتصال محلی با هات‌اسپات · بدون اینترنت · حداکثر ۸ بازیکن';$('squadPanel').style.display='none';let panel=$('lanControls');if(!panel){panel=document.createElement('div');panel.id='lanControls';panel.style.cssText='display:grid;gap:12px;width:min(92vw,440px);margin:12px auto';panel.innerHTML='<button id="hostLan" class="goldAction">ساخت اتاق روی این گوشی</button><input id="hostIp" placeholder="IP گوشی میزبان مثل 192.168.43.1" style="padding:14px;border-radius:10px;border:1px solid #526477;background:#101d2d;color:white;font-size:16px"><button id="joinLan" class="goldAction">ورود به اتاق دوست</button><p id="lanStatus" class="panelHint">برای بازی محلی، همه به یک هات‌اسپات وصل باشند.</p>'; $('modePanel').appendChild(panel)};panel.style.display='grid';if(!$('botMatch')){const b=document.createElement('button');b.id='botMatch';b.className='goldAction';b.textContent='شروع با ربات‌ها (۷ به ۷)';b.onclick=()=>{networkMode=false;COC_LAN.close();gameMode='team';backLobby();start(0)};panel.prepend(b)}const status=t=>{$('lanStatus').textContent=t};$('hostLan').onclick=async()=>{try{$('hostLan').disabled=true;status('در حال راه‌اندازی اتاق...');const address=await COC_LAN.host();networkMode=true;localNetId=COC_LAN.getId();localNetTeam=COC_LAN.getTeam();alert('اتاق محلی ساخته شد. IP میزبان را برای دوستان بفرست: '+address);backLobby();await start(0)}catch(e){status(e.message||'ساخت اتاق ناموفق بود')}finally{$('hostLan').disabled=false}};$('joinLan').onclick=async()=>{try{$('joinLan').disabled=true;status('در حال اتصال...');await COC_LAN.join($('hostIp').value);networkMode=true;localNetId=COC_LAN.getId();localNetTeam=COC_LAN.getTeam();backLobby();await start(0)}catch(e){status(e.message||'اتصال ناموفق بود')}finally{$('joinLan').disabled=false}}};
+$('brOpen').onclick=()=>{gameMode='battle-royale';showPanel('modePanel');$('modeTitle').textContent='بتل رویال';$('modeDesc').textContent='۱۰۰ بازیکن · نقشه چهارفصل کوهستانی';$('squadPanel').style.display='flex';if($('lanControls'))$('lanControls').style.display='none'};
 $('soloBtn').onclick=()=>{backLobby();startBattle(1)};$('duoBtn').onclick=()=>{backLobby();startBattle(2)};$('quadBtn').onclick=()=>{backLobby();startBattle(4)};
 W.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=w.n;$('teamGun').appendChild(o)});renderProfile();$('playMain').onclick=()=>{$('go').click()};
 
@@ -760,3 +761,4 @@ let last=0;(function loop(now=0){const dt=Math.min((now-last)/1000,.05);last=now
  if(run)update(dt);if(lobbyOperator&&lobbyOperator.visible)lobbyOperator.rotation.y=.6+Math.sin(now*.00045)*.035;ren.render(sc,cam);requestAnimationFrame(loop)})();
 window.__cocUiReady=true;
 </script>
+<script src="./account.js"></script>
