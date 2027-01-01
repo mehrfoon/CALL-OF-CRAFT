@@ -808,7 +808,7 @@ $('jumpPlane').onclick=beginDrop;$('openChute').onclick=()=>{if(gameMode!=='batt
 window.__startMap=start;
 let cameraActive=false;const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
- if(id==='cameraBtn'){if((localStorage.getItem('cocCameraMode')||'hold')==='toggle'){cameraActive=!cameraActive}else{cameraActive=true;P[e.pointerId]={k:'look',x:e.clientX,y:e.clientY};}return;}if(id==='aimFire'){firing=true;P[e.pointerId]={k:'aimfire',x:e.clientX,y:e.clientY};return;}if(id==='rel')return doReload();
+ if(id==='cameraBtn'){const mode=localStorage.getItem('cocCameraMode')||'hold';if(mode==='toggle')cameraActive=!cameraActive;else cameraActive=true;P[e.pointerId]={k:'look',x:e.clientX,y:e.clientY};return;}if(id==='aimFire'){firing=true;P[e.pointerId]={k:'aimfire',x:e.clientX,y:e.clientY};return;}if(id==='rel')return doReload();
  if(id==='jump')return jump();if(id==='slide')return doSlide();
  if(id==='sw')return switchSlot();
  if(id==='pick')return pickLoot();if(id==='grenade')return throwGrenade();if(id==='vehicleBtn')return toggleVehicle();
