@@ -660,7 +660,7 @@ function update(dt){
   dropVelocity-=(chuteOpen?2.2:16)*dt;if(chuteOpen)dropVelocity=Math.max(dropVelocity,-5.2);cam.position.y+=dropVelocity*dt;
   const floor=battleHeight(cam.position.x,cam.position.z)+1.65;
   if(cam.position.y<=floor){cam.position.y=floor;$('openChute').style.display='none';chuteGroup.visible=false;
-   if(!chuteOpen){hp=0;run=false;$('msg').textContent='به زمین برخورد کردی؛ چون چتر را باز نکردی حذف شدی.'}
+   if(!chuteOpen){hp=0;run=false;firing=false;profile.losses++;saveProfile();lobbyOperator.visible=true;$('msg').textContent='به زمین برخورد کردی؛ چون چتر را باز نکردی حذف شدی.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}
    else{brPhase='ground';spawnBattleRoyale()}
   }
   return;
