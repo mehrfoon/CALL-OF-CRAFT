@@ -812,13 +812,13 @@ addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
  if(id==='jump')return jump();if(id==='slide')return doSlide();
  if(id==='sw')return switchSlot();
  if(id==='pick')return pickLoot();if(id==='grenade')return throwGrenade();if(id==='vehicleBtn')return toggleVehicle();
- const k=id==='fire'?'fire':e.clientX<innerWidth/2?'move':(cameraActive?'look':'look');
+ const k=id==='fire'?'fire':e.clientX<innerWidth/2?'move':cameraActive?'look':'none';
  P[e.pointerId]={k,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
  if(k==='fire')firing=true;
  if(k==='move'){joy.style.display='block';joy.style.left=e.clientX-50+'px';joy.style.top=e.clientY-50+'px'}});
 addEventListener('pointermove',e=>{const q=P[e.pointerId];if(!q)return;
  if(q.k==='move'){mx=Math.max(-1,Math.min(1,(e.clientX-q.sx)/50));my=Math.max(-1,Math.min(1,(e.clientY-q.sy)/50))}
- else if(q.k==='look'||q.k==='aimfire'){const s=cam.fov/72;yaw-=(e.clientX-q.x)*lookSensitivity*s;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-q.y)*lookSensitivity*.8*s)}
+ else if(q.k==='look'||q.k==='aimfire'){const s=cam.fov/72;yaw-=(e.clientX-q.x)*lookSensitivity*s;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-q.y)*lookSensitivity*.8*s))}
  q.x=e.clientX;q.y=e.clientY});
 function up(e){const q=P[e.pointerId];if(!q){if(e.target&&e.target.id==='cameraBtn'&&(localStorage.getItem('cocCameraMode')||'hold')==='hold')cameraActive=false;return}delete P[e.pointerId];if(q.k==='fire'||q.k==='aimfire')firing=false;if(q.k==='look'&&(localStorage.getItem('cocCameraMode')||'hold')==='hold')cameraActive=false;if(q.k==='move'){mx=my=0;joy.style.display='none'}}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
