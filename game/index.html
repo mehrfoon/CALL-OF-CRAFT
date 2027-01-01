@@ -516,17 +516,17 @@ const enemyLooks=[
  {armor:'#805047',helmet:'#5c3a34',pack:'#3d2b2b',mark:'#ffb59b'}
 ];
 function soldier(x,z,ally){
- const g=new T.Group(),look=(ally?teamLooks:enemyLooks)[Math.floor(R()*6)];
+ const g=new T.Group(),look=(ally?teamLooks:enemyLooks)[Math.floor(R()*6)],legs=[],arms=[];
  const uniform=col(look.armor),helmet=col(look.helmet),pack=col(look.pack),accent=col(look.mark,.65,.15);
  const soft=(w,h,d,mat,px,py,pz)=>{const o=mesh(new T.SphereGeometry(1,16,12),mat,px,py,pz,g);o.scale.set(w/2,h/2,d/2);return o};
  const capsule=(r,len,mat,px,py,pz,rz=0)=>{const q=new T.Group();g.add(q);q.position.set(px,py,pz);q.rotation.z=rz;const stem=new T.Mesh(new T.CylinderGeometry(r,r,len,14),mat);q.add(stem);for(const y of[-len/2,len/2]){const cap=new T.Mesh(new T.SphereGeometry(r,14,10),mat);cap.position.y=y;q.add(cap)}return q};
  // Rounded boots, articulated legs and knee protection.
  for(const side of[-1,1]){
-  const hip=capsule(.105,.43,uniform,side*.16,.52,0);hip.rotation.x=.04;
+  const hip=capsule(.105,.43,uniform,side*.16,.52,0);hip.rotation.x=.04;legs.push({node:hip,side});
   soft(.24,.16,.3,vest,side*.16,.32,.025);
   soft(.29,.15,.4,steel,side*.16,.1,.09);
   soft(.23,.2,.25,accent,side*.16,.62,.14);
-  const arm=capsule(.105,.43,uniform,side*.39,1.19,.02,-side*.18);
+  const arm=capsule(.105,.43,uniform,side*.39,1.19,.02,-side*.18);arms.push({node:arm,side});
   soft(.27,.24,.29,accent,side*.39,1.42,.025);
   soft(.19,.18,.2,vest,side*.42,.88,.1);
   const glove=mesh(new T.SphereGeometry(.105,14,10),vest,side*.43,.78,.12,g);glove.scale.set(.85,1.1,.8);
@@ -558,7 +558,7 @@ function soldier(x,z,ally){
  const mf=mesh(new T.SphereGeometry(.09,8,8),flashM,.14,1.25,ally?.85:1.2,g);mf.visible=false;
  if(ally)mesh(new T.ConeGeometry(.12,.22,4),tag,0,2.3,0,g).rotation.x=Math.PI;
  g.position.set(x,0,z);sc.add(g);
- g.userData={hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0,operator:Math.floor(R()*6),team:ally?'blue':'red',weapon:ally?Math.floor(R()*4):Math.floor(R()*4)};
+ g.userData={anim:{legs,arms,phase:R()*Math.PI*2,lastX:x,lastZ:z,amount:0},hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0,operator:Math.floor(R()*6),team:ally?'blue':'red',weapon:ally?Math.floor(R()*4):Math.floor(R()*4)};
  (ally?allies:foes).push(g);
 }
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
@@ -668,6 +668,9 @@ function think(f,ally,dt){
 let frames=0,since=0,jy=0,vy=0,eye=1.65,slide=0,sdx=0,sdz=0;
 function jump(){if(!jy){vy=5;slide=0}}
 function doSlide(){if(jy||slide>0)return;const s=Math.sin(yaw),c=Math.cos(yaw),m=Math.hypot(mx,my),x=m?mx/m:0,y=m?my/m:-1;sdx=x*c+y*s;sdz=-x*s+y*c;slide=.7}
+function animateSoldiers(dt){
+ for(const f of [...allies,...foes]){const a=f.userData&&f.userData.anim;if(!a)continue;const dx=f.position.x-a.lastX,dz=f.position.z-a.lastZ,speed=Math.min(1,Math.hypot(dx,dz)/Math.max(dt,.001)/3);a.lastX=f.position.x;a.lastZ=f.position.z;a.amount+=(speed-a.amount)*Math.min(1,dt*9);a.phase+=dt*(5+speed*8);const swing=Math.sin(a.phase)*.62*a.amount;for(const l of a.legs)l.node.rotation.z=swing*l.side;for(const arm of a.arms)arm.node.rotation.z=-arm.side*.18-swing*arm.side*.7;}
+}
 function update(dt){
  if(gameMode==='battle-royale'&&brPhase==='plane'){planeX+=dt*90;if(plane)plane.position.x=planeX;cam.position.set(planeX-4,188,5);yaw=-Math.PI/2;pitch=-.62;$('planeInfo').textContent='مسیر مستقیم | '+fa(Math.max(0,Math.round(440-planeX)))+' متر تا انتها · برای پرش دکمه را بزن';if(planeX>=440)beginDrop();return}
  if(gameMode==='battle-royale'&&brPhase==='drop'){
@@ -693,7 +696,7 @@ function update(dt){
  $('hurt').style.opacity*=.9;
  if(!foes.length&&!networkMode&&(gameMode!=='battle-royale'||brPhase==='ground')){if(gameMode==='battle-royale'){run=false;firing=false;lobbyOperator.visible=true;rewardWin();$('msg').textContent='برنده شدی! تمام رقیب‌ها حذف شدند.';$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}else{hp=Math.min(100,hp+25);spawn()}}
  if(hp<=0){run=false;firing=false;profile.losses++;saveProfile();lobbyOperator.visible=true;$('msg').textContent='باختی! امتیاز: '+fa(score);$('menu').style.display='flex';$('entryGate').style.display='none';$('lobby').style.display='block'}
- cam.rotation.set(pitch,yaw,slide>0?.07:0);if(networkMode&&COC_LAN.isConnected()){networkTick+=dt;if(networkTick>=.05){networkTick=0;COC_LAN.send({type:'state',x:cam.position.x,z:cam.position.z,y:cam.position.y,yaw,pitch,hp,alive:hp>0,skin:loadout.skin,team:localNetTeam})}}hud();
+ animateSoldiers(dt);cam.rotation.set(pitch,yaw,slide>0?.07:0);if(networkMode&&COC_LAN.isConnected()){networkTick+=dt;if(networkTick>=.05){networkTick=0;COC_LAN.send({type:'state',x:cam.position.x,z:cam.position.z,y:cam.position.y,yaw,pitch,hp,alive:hp>0,skin:loadout.skin,team:localNetTeam})}}hud();
 }
 function clearLoot(){for(const q of loot)sc.remove(q.group);loot=[];lootTarget=null;$('pick').style.display='none';$('slotHud').style.display='none'}
 function makePlane(){const g=new T.Group(),body=col('#dce5ed',.38,.55),navy=col('#173c60',.35,.55),orange=col('#e87527',.42,.25),glass=col('#5bb4d6',.18,.5);const f=mesh(new T.CylinderGeometry(.72,.88,10,16),body,0,0,0,g);f.rotation.z=Math.PI/2;const nose=mesh(new T.ConeGeometry(.72,2.3,16),body,6,0,0,g);nose.rotation.z=-Math.PI/2;box(3.2,.16,18,navy,0,.05,0,g);box(2.4,.12,6,orange,-3.8,.1,0,g);box(1.1,.12,4,navy,-4.8,.2,0,g);box(.18,1.8,3,orange,-4.3,.8,0,g);for(const z of[-.55,.55])mesh(new T.BoxGeometry(2.2,.65,1.3),glass,1.2,.35,z,g);return g}
