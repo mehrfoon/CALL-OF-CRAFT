@@ -226,6 +226,36 @@ document.addEventListener('DOMContentLoaded',function(){
  if(b)b.addEventListener('click',function(e){e.preventDefault();window.__mapFallback(1);});
 });
 </script>
+<script>
+window.__cocUiReady=false;
+document.addEventListener('DOMContentLoaded',function(){
+ const el=id=>document.getElementById(id);
+ const note=document.createElement('div');note.id='cocBootNotice';document.body.appendChild(note);
+ window.__gameBootError=function(message){note.textContent='خطای راه‌اندازی: '+message+'؛ منو در دسترس است.';note.style.display='block';};
+ const profile=()=>{try{return JSON.parse(localStorage.getItem('cocProfile')||'{}')}catch(e){return {}}};
+ const save=p=>localStorage.setItem('cocProfile',JSON.stringify(p));
+ const refresh=()=>{const p=profile();[['profileWins','wins'],['profileLosses','losses'],['profileKills','kills']].forEach(a=>{if(el(a[0]))el(a[0]).textContent=String(p[a[1]]||0)});if(el('coinBalance'))el('coinBalance).textContent=String(p.coins==null?500:p.coins);};
+ const open=id=>{['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>{if(el(x))el(x).style.display='none'});if(el('lobby'))el('lobby').style.display='none';if(el(id))el(id).style.display='block';if(el('profileQuickMenu'))el('profileQuickMenu').style.display='none';};
+ const back=()=>{['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>{if(el(x))el(x).style.display='none'});if(el('lobby'))el('lobby').style.display='block';};
+ const items=[['تفنگ تهاجمی',650,'guns',0],['مسلسل سبک',800,'guns',1],['شاتگان',900,'guns',2],['تک‌تیرانداز',1200,'guns',3],['اسکین ویژه',500,'skins',1],['چاقوی طلایی',900,'knives',1],['چتر قرمز',500,'chutes',1]];
+ document.addEventListener('click',function(e){
+  if(window.__cocUiReady)return;
+  const b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+  const id=b.id;
+  if(id==='profileOpen'||id==='profileInventory'){e.preventDefault();e.stopImmediatePropagation();const m=el('profileQuickMenu');if(m)m.style.display=m.style.display==='none'?'flex':'none';return;}
+  if(b.hasAttribute('data-profile-tab')){e.preventDefault();e.stopImmediatePropagation();open('profilePanel');refresh();return;}
+  if(b.classList.contains('backLobby')){e.preventDefault();e.stopImmediatePropagation();back();return;}
+  if(id==='settingsOpen'){e.preventDefault();e.stopImmediatePropagation();open('settingsPanel');return;}
+  if(id==='shopOpen'||id==='shopQuick'){e.preventDefault();e.stopImmediatePropagation();open('shopPanel');const box=el('shopItems');if(box)box.innerHTML=items.map((a,i)=>'<div class="shopItem"><strong>'+a[0]+'</strong><small>'+a[1]+' COC</small><button data-safe-buy="'+i+'">خرید</button></div>').join('');return;}
+  if(b.hasAttribute('data-safe-buy')){e.preventDefault();e.stopImmediatePropagation();const a=items[Number(b.dataset.safeBuy)],p=profile();p.coins=p.coins==null?500:p.coins;p.owned=p.owned||{guns:[0,4],skins:[0],knives:[0],chutes:[0]};p.owned[a[2]]=p.owned[a[2]]||[];if(p.owned[a[2]].includes(a[3])||p.coins<a[1]){note.textContent=p.coins<a[1]?'سکه کافی نداری.':'این آیتم را داری.';note.style.display='block';return;}p.coins-=a[1];p.owned[a[2]].push(a[3]);save(p);refresh();b.textContent='خریداری شد';b.disabled=true;return;}
+  if(id==='wheelOpen'){e.preventDefault();e.stopImmediatePropagation();open('wheelPanel');return;}
+  if(id==='spinButton'){e.preventDefault();e.stopImmediatePropagation();const p=profile();p.coins=p.coins==null?500:p.coins;p.wheel=p.wheel||0;const cost=100+p.wheel*75;if(p.coins<cost){note.textContent='سکه کافی نداری.';note.style.display='block';return;}p.coins-=cost;p.wheel++;p.coins+=50;save(p);refresh();if(el('wheelPrize'))el('wheelPrize').textContent='جایزه: ۵۰ COC';if(el('spinCost'))el('spinCost').textContent=String(100+p.wheel*75);return;}
+  if(id==='loadoutOpen'){e.preventDefault();e.stopImmediatePropagation();open('preparePanel');return;}
+  if(id==='go'||id==='brOpen'||id==='playMain'){e.preventDefault();e.stopImmediatePropagation();open('modePanel');if(el('modeTitle'))el('modeTitle').textContent=id==='brOpen'?'بتل رویال':'مولتی‌پلیر';if(el('modeDesc'))el('modeDesc').textContent='موتور بازی کامل آماده نیست؛ برای شروع مسابقه باید خطای راه‌اندازی برطرف شود.';return;}
+ },true);
+ refresh();
+});
+</script>
 <script src="/CALL-OF-CRAFT/game/three.min.js" onerror="window.__gameBootError('فایل موتور Three.js بارگذاری نشد؛ صفحه را از آدرس رسمی بازی باز کن.')"></script>
 <script src="/CALL-OF-CRAFT/game/GLTFLoader.js" onerror="window.__gameBootError('فایل آفلاین بارگذار نقشه پیدا نشد؛ فایل‌های بازی را دوباره دریافت کن.')"></script>
 <script src="/CALL-OF-CRAFT/game/lan-multiplayer.js" onerror="window.__gameBootError('فایل اتصال محلی پیدا نشد.')"></script>
@@ -728,4 +758,5 @@ applyLobbySkin();lobbyOperator.visible=true;
 let last=0;(function loop(now=0){const dt=Math.min((now-last)/1000,.05);last=now;
  frames++;if(now-since>=500){$('fps').textContent='FPS '+Math.round(frames*1000/(now-since));frames=0;since=now}
  if(run)update(dt);if(lobbyOperator&&lobbyOperator.visible)lobbyOperator.rotation.y=.6+Math.sin(now*.00045)*.035;ren.render(sc,cam);requestAnimationFrame(loop)})();
+window.__cocUiReady=true;
 </script>
