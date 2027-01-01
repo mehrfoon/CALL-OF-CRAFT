@@ -214,7 +214,7 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
  <section id="settingsPanel" class="subPanel" style="display:none"><div class="panelHead"><button class="backLobby">←</button><div><small>GAME SETTINGS</small><h2>تنظیمات</h2></div></div><label class="selectLine">حساسیت نگاه <input id="sens" type="range" min="2" max="15" value="5"></label><label class="selectLine">نمایش HUD <input id="hudToggle" type="checkbox" checked></label></section>
  <section id="modePanel" class="subPanel" style="display:none"><div class="panelHead"><button class="backLobby">←</button><div><small>SELECT MATCH</small><h2 id="modeTitle">انتخاب حالت</h2></div></div><p id="modeDesc" class="panelHint"></p><div id="squadPanel" class="squadChoices"><button id="soloBtn">تکی · SOLO</button><button id="duoBtn">دونفره · DUO</button><button id="quadBtn">چهارنفره · SQUAD</button></div></section>
  </section>
-</div><div id="planeHud"><b>✈ هواپیمای ورود به نبرد</b><div id="planeInfo">مسیر مستقیم</div><button id="jumpPlane">پرش و فرود</button></div><button id="pick">برداشتن سلاح</button><div id="slotHud"><span id="slotText">کلت</span> <button id="slotSwitch">تعویض سلاح</button></div>
+</div><div id="planeHud"><b>✈ هواپیمای ورود به نبرد</b><div id="planeInfo">مسیر مستقیم</div><button id="jumpPlane">پرش و فرود</button></div><button id="openChute" style="display:none;position:fixed;right:24px;bottom:28px;z-index:60;background:#f0b84c;color:#161616;border-radius:50%;width:92px;height:92px;font-weight:900;font-size:16px;box-shadow:0 4px 20px #0009">باز کردن<br>چتر</button><button id="pick">برداشتن سلاح</button><div id="slotHud"><span id="slotText">کلت</span> <button id="slotSwitch">تعویض سلاح</button></div>
 <script>
 window.__gameBootError=function(message){var m=document.getElementById('msg');if(m)m.textContent='خطای JavaScript: '+message;var menu=document.getElementById('menu');if(menu)menu.style.display='flex';};
 window.addEventListener('error',function(e){window.__gameBootError(e.message||'خطای بارگذاری بازی');});
@@ -626,8 +626,8 @@ let frames=0,since=0,jy=0,vy=0,eye=1.65,slide=0,sdx=0,sdz=0;
 function jump(){if(!jy){vy=5;slide=0}}
 function doSlide(){if(jy||slide>0)return;const s=Math.sin(yaw),c=Math.cos(yaw),m=Math.hypot(mx,my),x=m?mx/m:0,y=m?my/m:-1;sdx=x*c+y*s;sdz=-x*s+y*c;slide=.7}
 function update(dt){
- if(gameMode==='battle-royale'&&brPhase==='plane'){planeX+=dt*90;if(plane)plane.position.x=planeX;cam.position.set(planeX-4,24,5);yaw=-Math.PI/2;pitch=-.08;$('planeInfo').textContent='مسیر مستقیم | '+fa(Math.max(0,Math.round(440-planeX)))+' متر تا انتها';if(planeX>=440)beginDrop();return}
- if(gameMode==='battle-royale'&&brPhase==='drop'){if(cam.position.y<=9&&!chuteOpen){chuteOpen=true;chuteGroup.visible=true;}dropVelocity-=(chuteOpen?2.2:16)*dt;if(chuteOpen)dropVelocity=Math.max(dropVelocity,-5.2);cam.position.y+=dropVelocity*dt;if(cam.position.y<=1.65){cam.position.y=1.65;brPhase='ground';chuteGroup.visible=false;$('planeHud').style.display='none';spawnBattleRoyale()}}
+ if(gameMode==='battle-royale'&&brPhase==='plane'){planeX+=dt*90;if(plane)plane.position.x=planeX;cam.position.set(planeX-4,188,5);yaw=-Math.PI/2;pitch=-.62;$('planeInfo').textContent='مسیر مستقیم | '+fa(Math.max(0,Math.round(440-planeX)))+' متر تا انتها · برای پرش دکمه را بزن';if(planeX>=440)beginDrop();return}
+ if(gameMode==='battle-royale'&&brPhase==='drop'){dropVelocity-=(chuteOpen?2.2:16)*dt;if(chuteOpen)dropVelocity=Math.max(dropVelocity,-5.2);cam.position.y+=dropVelocity*dt;if(cam.position.y<=1.65){cam.position.y=1.65;$('openChute').style.display='none';chuteGroup.visible=false;if(!chuteOpen){hp=0;run=false;$('msg').textContent='به زمین برخورد کردی؛ چون چتر را باز نکردی حذف شدی.'}else{brPhase='ground';spawnBattleRoyale()}}}
  cool-=dt;t+=dt;if(cool<W[wi].rate-.04)flash.visible=false;
  if(reload>0){reload-=dt;if(reload<=0)ammo[wi]=W[wi].mag}
  if(firing)shoot();
@@ -646,8 +646,8 @@ function update(dt){
 }
 function clearLoot(){for(const q of loot)sc.remove(q.group);loot=[];lootTarget=null;$('pick').style.display='none';$('slotHud').style.display='none'}
 function makePlane(){const g=new T.Group(),body=col('#dce5ed',.38,.55),navy=col('#173c60',.35,.55),orange=col('#e87527',.42,.25),glass=col('#5bb4d6',.18,.5);const f=mesh(new T.CylinderGeometry(.72,.88,10,16),body,0,0,0,g);f.rotation.z=Math.PI/2;const nose=mesh(new T.ConeGeometry(.72,2.3,16),body,6,0,0,g);nose.rotation.z=-Math.PI/2;box(3.2,.16,18,navy,0,.05,0,g);box(2.4,.12,6,orange,-3.8,.1,0,g);box(1.1,.12,4,navy,-4.8,.2,0,g);box(.18,1.8,3,orange,-4.3,.8,0,g);for(const z of[-.55,.55])mesh(new T.BoxGeometry(2.2,.65,1.3),glass,1.2,.35,z,g);return g}
-function startPlane(){brPhase='plane';planeX=-440;plane=makePlane();plane.position.set(planeX,23,0);sc.add(plane);cam.position.set(planeX-4,24,5);yaw=-Math.PI/2;pitch=-.08;run=true;$('planeHud').style.display='block';$('jumpPlane').style.display='block'}
-function beginDrop(){if(brPhase!=='plane')return;brPhase='drop';dropVelocity=-1;chuteOpen=false;chuteGroup.visible=false;chuteM.color.setHex([0x2877c7,0xc43b36,0xd9a52b,0x586b45][loadout.chute]||0x2877c7);if(plane){sc.remove(plane);plane=null}}
+function startPlane(){brPhase='plane';planeX=-440;plane=makePlane();plane.position.set(planeX,185,0);sc.add(plane);cam.position.set(planeX-4,188,5);yaw=-Math.PI/2;pitch=-.62;run=true;chuteOpen=false;chuteGroup.visible=false;$('openChute').style.display='none';$('planeHud').style.display='block';$('jumpPlane').style.display='block';$('planeInfo').textContent='از پنجره هواپیما محل فرود را انتخاب کن'}
+function beginDrop(){if(brPhase!=='plane')return;brPhase='drop';dropVelocity=-1;chuteOpen=false;chuteGroup.visible=false;chuteM.color.setHex([0x2877c7,0xc43b36,0xd9a52b,0x586b45][loadout.chute]||0x2877c7);$('openChute').style.display='block';$('planeHud').style.display='none';if(plane){sc.remove(plane);plane=null}}
 function spawnBattleRoyale(){const mates=squadSize-1;for(let i=0;i<mates;i++)put(cam.position.x,cam.position.z,18,true);const enemies=99-mates;for(let i=0;i<enemies;i++){const a=R()*Math.PI*2,r=55+R()*365;soldier(Math.cos(a)*r,Math.sin(a)*r,false)}for(let i=0;i<90;i++){const a=R()*Math.PI*2,r=35+R()*390;createLoot(Math.cos(a)*r,Math.sin(a)*r,Math.floor(R()*4))}$('slotHud').style.display='block';$('slotText').textContent='کلت | اسلحه دوم: خالی';hud()}
 function startBattle(n){networkMode=false;COC_LAN.close();squadSize=n;$('modePanel').style.display='none';$('squadPanel').style.display='none';start(0)}
 function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly][type];const base=mesh(new T.BoxGeometry(.65,.13,.18),mat,0,.28,0,g);base.rotation.y=R()*Math.PI;const barrel=mesh(new T.CylinderGeometry(.035,.035,.65,8),steel,0,.32,-.38,g);barrel.rotation.x=Math.PI/2;g.position.set(x,.05,z);sc.add(g);loot.push({group:g,type,x,z})}
@@ -706,7 +706,7 @@ $('brOpen').onclick=()=>{gameMode='battle-royale';showPanel('modePanel');$('mode
 $('soloBtn').onclick=()=>{backLobby();startBattle(1)};$('duoBtn').onclick=()=>{backLobby();startBattle(2)};$('quadBtn').onclick=()=>{backLobby();startBattle(4)};
 W.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=w.n;$('teamGun').appendChild(o)});renderProfile();$('playMain').onclick=()=>{$('go').click()};
 
-$('jumpPlane').onclick=beginDrop;$('slotSwitch').onclick=switchSlot;
+$('jumpPlane').onclick=beginDrop;$('openChute').onclick=()=>{if(gameMode!=='battle-royale'||brPhase!=='drop'||chuteOpen)return;chuteOpen=true;chuteGroup.visible=true;$('openChute').textContent='چتر باز شد';$('openChute').disabled=true};$('slotSwitch').onclick=switchSlot;
 window.__startMap=start;
 const P={},joy=$('joy');
 addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
