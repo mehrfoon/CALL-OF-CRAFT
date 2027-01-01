@@ -282,9 +282,9 @@ const ground=tex('#9a8a6c',g=>{},20),
 brick=tex('#a0715a',g=>{g.fillStyle='#d8cbb8';for(let y=0;y<256;y+=32){g.fillRect(0,y,256,3);for(let x=y%64?32:0;x<256;x+=64)g.fillRect(x,y,3,32)}},2),
 wood=tex('#a97838',g=>{g.strokeStyle='#5a3a16';g.lineWidth=18;g.strokeRect(9,9,238,238);g.beginPath();g.moveTo(16,16);g.lineTo(240,240);g.stroke();g.lineWidth=2;for(let y=45;y<256;y+=42){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}},1),
 metal=tex('#3f6b73',g=>{for(let x=0;x<256;x+=24){g.fillStyle='#0004';g.fillRect(x,0,10,256)}},1);
-let solid=[],walls=[],world;
+let solid=[],walls=[],world,destructible=[];
 function box(w,h,d,m,x,y,z,p=world){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
-function block(w,h,d,m,x,z,y=0){walls.push(box(w,h,d,m,x,y+h/2,z));if(!y)solid.push([x-w/2,x+w/2,z-d/2,z+d/2])}
+function block(w,h,d,m,x,z,y=0){const o=box(w,h,d,m,x,y+h/2,z);walls.push(o);destructible.push({mesh:o,hp:2,box:!y?[x-w/2,x+w/2,z-d/2,z+d/2]:null});if(!y)solid.push([x-w/2,x+w/2,z-d/2,z+d/2])}
 const col=(c,r=.7,m=0)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m,flatShading:false});
 const cloth=col('#8a3b2e'),blue=col('#2d4f7c'),vest=col('#23282b'),skin=col('#c99872'),steel=col('#1c1f22',.3,.8),
 bark=col('#5b4028',1),leaf=['#2f5f2a','#3f7a30','#568a35'].map(c=>col(c,.9)),rock=col('#77776f',1),tag=new T.MeshBasicMaterial({color:'#3af'}),flashM=new T.MeshBasicMaterial({color:'#ffd66b'});
@@ -327,7 +327,7 @@ function buildBattleTerrain(){
  const mat=col('#687b72',.98);mat.side=T.DoubleSide;const terrain=new T.Mesh(geo,mat);terrain.receiveShadow=true;world.add(terrain);
 }
 function loadBattleMap(){
- if(world)sc.remove(world);world=new T.Group();sc.add(world);solid=[];walls=[];
+ if(world)sc.remove(world);world=new T.Group();sc.add(world);solid=[];walls=[];destructible=[];
  const half=520,zone=260;
  const spring=tex('#4f9a48',g=>{},24),summer=tex('#7eaa3d',g=>{},24),autumn=tex('#b68a38',g=>{},24),winter=tex('#b8c9d5',g=>{},24);
  box(1040,.5,1040,ground,0,-.3,0);
@@ -609,11 +609,15 @@ function detonateGrenade(g){const p=g.mesh.position.clone();sc.remove(g.mesh);g.
  const smokeMat=new T.MeshBasicMaterial({color:0x55534d,transparent:true,opacity:.48,depthWrite:false});
  const particles=[];for(let i=0;i<10;i++){const m=new T.Mesh(new T.SphereGeometry(.22+R()*.22,7,6),i<4?new T.MeshBasicMaterial({color:0xff6a18,transparent:true,opacity:.75}):smokeMat.clone());m.position.copy(p).add(new T.Vector3((R()-.5)*1.8,(R()-.2)*1.2,(R()-.5)*1.8));sc.add(m);particles.push(m)}
  blastEffects.push({core,particles,age:0});
+ // Nearby cover takes blast damage; repeated hits can break it and clear the collision obstacle.
+ for(let i=destructible.length-1;i>=0;i--){const d=destructible[i],dist=d.mesh.position.distanceTo(p);if(dist<4.8){d.hp-=dist<2.8?2:1;if(d.hp<=0){const at=d.mesh.position.clone();d.mesh.parent&&d.mesh.parent.remove(d.mesh);const wi=walls.indexOf(d.mesh);if(wi>=0)walls.splice(wi,1);if(d.box){const j=solid.findIndex(b=>Math.abs((b[0]+b[1])/2-at.x)<.08&&Math.abs((b[2]+b[3])/2-at.z)<.08);if(j>=0)solid.splice(j,1)}destructible.splice(i,1);const chip=new T.Mesh(new T.BoxGeometry(.25,.2,.25),new T.MeshStandardMaterial({color:0x756b5b}));chip.position.copy(at);sc.add(chip);blastEffects.push({core:chip,particles:[],age:0,chip:true})}}}
+ // Enemies hear the blast and investigate its location.
+ for(const f of foes){f.userData.alertPos=p.clone();f.userData.alertTimer=6.5;}
  const hurt=(target,remote=false,id=null)=>{const d=target.position.distanceTo(p);if(d>7||!sees(p,target.position.clone().setY(1.2)))return;const damage=Math.round(115*Math.max(.12,1-d/8));if(remote){if(remoteTeams.get(id)!==localNetTeam)COC_LAN.send({type:'damage',target:id,amount:damage,team:localNetTeam})}else{target.userData.hp-=damage;target.userData.hitReact=.35;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100;rewardKill()}}};
  for(const f of [...foes])hurt(f);for(const [id,f] of remotePlayers)if(f.visible)hurt(f,true,id);
  const d=cam.position.distanceTo(p);if(d<7&&sees(p,cam.position))hp=Math.max(0,hp-Math.round(95*Math.max(.1,1-d/8)));
 }
-function tickGrenades(dt){for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.fuse-=dt;g.v.y-=9.8*dt;g.mesh.position.addScaledVector(g.v,dt);if(g.mesh.position.y<.2){g.mesh.position.y=.2;g.v.y=Math.abs(g.v.y)*.35;g.v.x*=.68;g.v.z*=.68}if(g.fuse<=0){detonateGrenade(g);grenades.splice(i,1)}}for(let i=blastEffects.length-1;i>=0;i--){const e=blastEffects[i];e.age+=dt;const k=Math.min(1,e.age/.65);e.core.scale.setScalar(1+k*8);e.core.material.opacity=.72*(1-k);for(const m of e.particles){m.position.y+=dt*(.7+e.age);m.scale.multiplyScalar(1+dt*1.6);m.material.opacity=Math.max(0,.48*(1-k))}if(e.age>.7){sc.remove(e.core);e.core.geometry.dispose();e.core.material.dispose();for(const m of e.particles){sc.remove(m);m.geometry.dispose();m.material.dispose()}blastEffects.splice(i,1)}}}
+function tickGrenades(dt){for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.fuse-=dt;g.v.y-=9.8*dt;g.mesh.position.addScaledVector(g.v,dt);if(g.mesh.position.y<.2){g.mesh.position.y=.2;g.v.y=Math.abs(g.v.y)*.35;g.v.x*=.68;g.v.z*=.68}if(g.fuse<=0){detonateGrenade(g);grenades.splice(i,1)}}for(let i=blastEffects.length-1;i>=0;i--){const e=blastEffects[i];e.age+=dt;const k=Math.min(1,e.age/(e.chip?.28:.65));if(!e.chip){e.core.scale.setScalar(1+k*8);e.core.material.opacity=.72*(1-k)}for(const m of e.particles){m.position.y+=dt*(.7+e.age);m.scale.multiplyScalar(1+dt*1.6);m.material.opacity=Math.max(0,.48*(1-k))}if(e.age>(e.chip?.3:.7)){sc.remove(e.core);e.core.geometry.dispose();e.core.material.dispose();for(const m of e.particles){sc.remove(m);m.geometry.dispose();m.material.dispose()}blastEffects.splice(i,1)}}}
 function shoot(){if(activeSlot===2){if(knifeCooldown>0)return;knifeCooldown=.48;let target=null,bd=2.65;const knifeTargets=[...foes,...[...remotePlayers.values()].filter(g=>g.visible)];for(const f of knifeTargets){const dx=f.position.x-cam.position.x,dz=f.position.z-cam.position.z,d=Math.hypot(dx,dz),facing=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/Math.max(.01,d);if(d<bd&&facing>.15){bd=d;target=f}}if(target){if(remotePlayers.has([...remotePlayers.keys()].find(id=>remotePlayers.get(id)===target))) {const id=[...remotePlayers.keys()].find(k=>remotePlayers.get(k)===target);if(id)COC_LAN.send({type:'damage',target:id,amount:58,team:localNetTeam})}else{target.userData.hp-=58;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100;rewardKill()}}}return}const w=W[wi];
  if(cool>0||reload>0)return;if(!ammo[wi])return doReload();
  ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45,wi);flash.visible=true;weaponKick=Math.min(1.6,weaponKick+.72);sc.updateMatrixWorld();
@@ -638,7 +642,8 @@ function think(f,ally,dt){
   if((visible&&!bv)||(visible===bv&&d<bd)){bd=d;best=e;bv=visible}
  }
  if(ally&&!best)return;
- const q=best?best.position:p,dx=q.x-f.position.x,dz=q.z-f.position.z,d=Math.max(.01,bd);
+ if(!bv&&u.alertTimer>0)u.alertTimer=Math.max(0,u.alertTimer-dt);
+ const q=best?best.position:(u.alertTimer>0&&u.alertPos?u.alertPos:p),dx=q.x-f.position.x,dz=q.z-f.position.z,d=Math.max(.01,bd);
  f.rotation.y=Math.atan2(dx,dz);
  // Close-range soldiers strafe instead of standing still; distant soldiers advance and flank.
  let mx=0,mz=0;
