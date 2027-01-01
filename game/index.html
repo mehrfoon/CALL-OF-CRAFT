@@ -596,19 +596,19 @@ function handleLanPacket(from,data){
 }
 COC_LAN.onPacket=handleLanPacket;
 COC_LAN.onStatus=function(message){const el=$('lanStatus');if(el)el.textContent=message};
-let ac;function bang(v){if(!ac)return;const n=ac.sampleRate*.15,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
+let ac;function bang(v,kind=wi){if(!ac)return;const now=ac.currentTime,noiseLen=.11,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*noiseLen),ac.sampleRate),data=buf.getChannelData(0),decay=kind>=5?7:11;for(let i=0;i<data.length;i++)data[i]=(R()*2-1)*Math.pow(1-i/data.length,decay);const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buf;filter.type='lowpass';filter.frequency.setValueAtTime(kind>=5?950:kind>=2?1700:2900,now);filter.frequency.exponentialRampToValueAtTime(240,now+.1);gain.gain.setValueAtTime(Math.max(.015,v),now);gain.gain.exponentialRampToValueAtTime(.001,now+.12);src.connect(filter).connect(gain).connect(ac.destination);src.start(now);src.stop(now+.13);const osc=ac.createOscillator(),og=ac.createGain();osc.type='triangle';const base=kind>=5?72:kind>=2?105:155;osc.frequency.setValueAtTime(base+R()*24,now);osc.frequency.exponentialRampToValueAtTime(38,now+.09);og.gain.setValueAtTime(v*.55,now);og.gain.exponentialRampToValueAtTime(.001,now+.1);osc.connect(og).connect(ac.destination);osc.start(now);osc.stop(now+.11)}function impactSound(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(190,n);o.frequency.exponentialRampToValueAtTime(65,n+.09);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.11)}function reloadSound(){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(620,n);o.frequency.exponentialRampToValueAtTime(240,n+.045);g.gain.setValueAtTime(.045,n);g.gain.exponentialRampToValueAtTime(.001,n+.055);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.06)}
 function hud(){$('hp').textContent='جان: '+fa(Math.max(0,Math.ceil(hp)));$('sc').textContent=networkMode?'بازیکنان آنلاین: '+fa(remotePlayers.size+1)+' | امتیاز '+fa(score):gameMode==='battle-royale'?'بازیکنان باقی‌مانده: '+fa(foes.length+allies.length+1)+' | گروه: '+fa(squadSize):'موج '+fa(wave)+' | امتیاز '+fa(score)+' | تیم شما '+fa(allies.length+1)+'/۷ | دشمن '+fa(foes.length)+'/۷';$('am').textContent=activeSlot===2?'چاقو':W[wi].n+': '+(reload>0?'…':fa(ammo[wi]))}
 const ray=new T.Raycaster();
-function doReload(){if(ammo[wi]<W[wi].mag&&reload<=0)reload=W[wi].rl}
+function doReload(){if(ammo[wi]<W[wi].mag&&reload<=0){reload=W[wi].rl;reloadSound()}}
 function kill(list,o){sc.remove(o);list.splice(list.indexOf(o),1)}
 function shoot(){if(activeSlot===2){if(knifeCooldown>0)return;knifeCooldown=.48;let target=null,bd=2.65;const knifeTargets=[...foes,...[...remotePlayers.values()].filter(g=>g.visible)];for(const f of knifeTargets){const dx=f.position.x-cam.position.x,dz=f.position.z-cam.position.z,d=Math.hypot(dx,dz),facing=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/Math.max(.01,d);if(d<bd&&facing>.15){bd=d;target=f}}if(target){if(remotePlayers.has([...remotePlayers.keys()].find(id=>remotePlayers.get(id)===target))) {const id=[...remotePlayers.keys()].find(k=>remotePlayers.get(k)===target);if(id)COC_LAN.send({type:'damage',target:id,amount:58,team:localNetTeam})}else{target.userData.hp-=58;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100;rewardKill()}}}return}const w=W[wi];
  if(cool>0||reload>0)return;if(!ammo[wi])return doReload();
- ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45);flash.visible=true;weaponKick=Math.min(1.6,weaponKick+.72);sc.updateMatrixWorld();
+ ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45,wi);flash.visible=true;weaponKick=Math.min(1.6,weaponKick+.72);sc.updateMatrixWorld();
  for(let i=0;i<w.p;i++){ray.setFromCamera({x:(R()-.5)*w.sp,y:(R()-.5)*w.sp},cam);
   const remoteList=[...remotePlayers.values()].filter(g=>g.visible);const hit=ray.intersectObjects([...walls,...foes,...remoteList],true)[0];if(!hit)continue;
   let o=hit.object;while(o&&!foes.includes(o)&&!remoteList.includes(o))o=o.parent;
-  if(o&&remoteList.includes(o)){let targetId=null;for(const [rid,rg] of remotePlayers)if(rg===o){targetId=rid;break}if(targetId&&remoteTeams.get(targetId)!==localNetTeam)COC_LAN.send({type:'damage',target:targetId,amount:w.dmg*(hit.object.userData.head?3:1),team:localNetTeam});}
-  else if(o){o.userData.hp-=w.dmg*(hit.object.userData.head?3:1);o.userData.hitReact=.24;$('x').style.background='#f33';setTimeout(()=>$('x').style.background='#3f8',90);
+  if(o&&remoteList.includes(o)){impactSound();let targetId=null;for(const [rid,rg] of remotePlayers)if(rg===o){targetId=rid;break}if(targetId&&remoteTeams.get(targetId)!==localNetTeam)COC_LAN.send({type:'damage',target:targetId,amount:w.dmg*(hit.object.userData.head?3:1),team:localNetTeam});}
+  else if(o){impactSound();o.userData.hp-=w.dmg*(hit.object.userData.head?3:1);o.userData.hitReact=.24;$('x').style.background='#f33';setTimeout(()=>$('x').style.background='#3f8',90);
    if(o.userData.hp<=0){if(gameMode==='team')createLoot(o.position.x,o.position.z,o.userData.weapon);kill(foes,o);score+=hit.object.userData.head?150:100;rewardKill()}}
   else{const s=box(.07,.07,.07,flashM,hit.point.x,hit.point.y,hit.point.z,sc);setTimeout(()=>sc.remove(s),120)}}
  pitch+=w.k;
@@ -642,8 +642,8 @@ function think(f,ally,dt){
  u.cool-=dt;
  if(u.reload>0){u.reload-=dt;if(u.reload<=0)u.ammo=u.mag;}
  if(bv&&d<27&&u.cool<=0&&u.reload<=0){
-  if(u.ammo<=0){u.reload=1.5+R()*.7;return;}
-  u.ammo--;u.cool=.62+R()*.55;bang(.12);u.mf.visible=true;
+  if(u.ammo<=0){u.reload=1.5+R()*.7;reloadSound();return;}
+  u.ammo--;u.cool=.62+R()*.55;bang(.12,u.weapon);u.mf.visible=true;
   setTimeout(()=>u.mf.visible=false,80);
   sc.updateMatrixWorld();
   const a=u.mf.getWorldPosition(new T.Vector3()),b=best?q.clone().setY(1.2):p.clone().setY(p.y-.3);
@@ -652,7 +652,7 @@ function think(f,ally,dt){
   // Accuracy falls with distance and while the player is moving or sliding.
   const accuracy=Math.max(.12,.72-d*.018-( !best&&(Math.hypot(mx,my)>.1||jy>.2||slide>0)?.22:0));
   if(R()<accuracy){
-   if(!best){hp-=ally?0:8;$('hurt').style.opacity=.4;}
+   if(!best){hp-=ally?0:8;impactSound();$('hurt').style.opacity=.4;}
    else{
     best.userData.hp-=ally?24:20;best.userData.hitReact=.2;
     if(best.userData.hp<=0){
