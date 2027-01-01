@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded',function(){
  window.__gameBootError=function(message){note.textContent='خطای راه‌اندازی: '+message+'؛ منو در دسترس است.';note.style.display='block';};
  const profile=()=>{try{return JSON.parse(localStorage.getItem('cocProfile')||'{}')}catch(e){return {}}};
  const save=p=>localStorage.setItem('cocProfile',JSON.stringify(p));
- const refresh=()=>{const p=profile();[['profileWins','wins'],['profileLosses','losses'],['profileKills','kills']].forEach(a=>{if(el(a[0]))el(a[0]).textContent=String(p[a[1]]||0)});if(el('coinBalance'))el('coinBalance).textContent=String(p.coins==null?500:p.coins);};
+ const refresh=()=>{const p=profile();[['profileWins','wins'],['profileLosses','losses'],['profileKills','kills']].forEach(a=>{if(el(a[0]))el(a[0]).textContent=String(p[a[1]]||0)});if(el('coinBalance'))el('coinBalance').textContent=String(p.coins==null?500:p.coins);};
  const open=id=>{['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>{if(el(x))el(x).style.display='none'});if(el('lobby'))el('lobby').style.display='none';if(el(id))el(id).style.display='block';if(el('profileQuickMenu'))el('profileQuickMenu').style.display='none';};
  const back=()=>{['profilePanel','shopPanel','wheelPanel','preparePanel','settingsPanel','modePanel'].forEach(x=>{if(el(x))el(x).style.display='none'});if(el('lobby'))el('lobby').style.display='block';};
  const items=[['تفنگ تهاجمی',650,'guns',0],['مسلسل سبک',800,'guns',1],['شاتگان',900,'guns',2],['تک‌تیرانداز',1200,'guns',3],['اسکین ویژه',500,'skins',1],['چاقوی طلایی',900,'knives',1],['چتر قرمز',500,'chutes',1]];
