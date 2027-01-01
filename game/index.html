@@ -98,8 +98,7 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 }
 
 
-/* Fix lobby layout: the legacy global div{position:fixed} must not affect lobby content. */
-#menu div{position:static}
+/* Keep each lobby component in its authored layout; do not reset every nested div. */
 #menu .lobby,#menu .topbar,#menu .hero,#menu .heroGlow,#menu .heroCopy,#menu .heroCaption,#menu .operatorArt,#menu .profileChip,#menu .modeRow,#menu .quickRow,#menu .playMain,#menu .lobbyStats,#menu .subPanel,#menu #entryGate,#menu .gateShade,#menu .gateFoot{position:absolute}
 #menu button{pointer-events:auto;touch-action:manipulation}
 /* Entry screen layout and touch-safe start action */
@@ -108,6 +107,22 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 #menu #entryGate .gateSub{position:relative;z-index:2;margin:0 0 30px;font-size:clamp(8px,1.2vw,12px);letter-spacing:clamp(2px,.45vw,5px)}
 #menu #enterLobby{position:relative!important;z-index:50!important;display:block!important;flex:0 0 auto;width:min(340px,78vw);min-width:0!important;min-height:64px!important;height:64px;padding:0 22px!important;margin:0!important;border:1px solid #ffdc8c!important;border-radius:7px!important;background:linear-gradient(110deg,#f6c15a,#bd7622)!important;color:#17120c!important;font-size:clamp(18px,2.2vw,26px)!important;font-weight:900!important;letter-spacing:2px!important;line-height:1!important;box-shadow:0 8px 28px #0008,0 0 22px #e99a3330;pointer-events:auto!important;touch-action:manipulation}
 #menu #entryGate .gateFoot{z-index:2;bottom:22px}
+
+/* Interaction and layout hardening for lobby and panels */
+#menu .lobby{position:absolute!important;inset:0!important;width:100%;height:100%;overflow:hidden}
+#menu .topbar{position:absolute!important;top:2.5%;left:2.5%;right:2.5%;z-index:8}
+#menu .hero{position:absolute!important;inset:12% 25% 12% 24%;z-index:1}
+#menu .modeRow{position:absolute!important;right:2%;top:23%;z-index:12}
+#menu .quickRow{position:absolute!important;left:2%;top:52%;z-index:12}
+#menu .playMain{position:absolute!important;right:2%;bottom:3%;z-index:20}
+#menu .profileChip{position:absolute!important;left:28%;bottom:18%;z-index:15}
+#menu .lobbyStats{position:absolute!important;left:2%;top:14%;z-index:12}
+#menu .wallet{position:absolute;z-index:30;top:8px;right:18px}
+#menu .lobby button,#menu .panel button{position:relative;z-index:40;pointer-events:auto!important;touch-action:manipulation}
+#menu .gateShade,#menu .heroGlow{pointer-events:none!important}
+#menu .panel{position:absolute;inset:0;z-index:50;overflow:auto;pointer-events:auto}
+#menu .panel *{pointer-events:auto}
+
 </style>
 <div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
 <div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="fire" class="btn">شلیک</div>
