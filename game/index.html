@@ -603,12 +603,12 @@ function doReload(){if(ammo[wi]<W[wi].mag&&reload<=0)reload=W[wi].rl}
 function kill(list,o){sc.remove(o);list.splice(list.indexOf(o),1)}
 function shoot(){if(activeSlot===2){if(knifeCooldown>0)return;knifeCooldown=.48;let target=null,bd=2.65;const knifeTargets=[...foes,...[...remotePlayers.values()].filter(g=>g.visible)];for(const f of knifeTargets){const dx=f.position.x-cam.position.x,dz=f.position.z-cam.position.z,d=Math.hypot(dx,dz),facing=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/Math.max(.01,d);if(d<bd&&facing>.15){bd=d;target=f}}if(target){if(remotePlayers.has([...remotePlayers.keys()].find(id=>remotePlayers.get(id)===target))) {const id=[...remotePlayers.keys()].find(k=>remotePlayers.get(k)===target);if(id)COC_LAN.send({type:'damage',target:id,amount:58,team:localNetTeam})}else{target.userData.hp-=58;if(target.userData.hp<=0){createLoot(target.position.x,target.position.z,target.userData.weapon);kill(foes,target);score+=100;rewardKill()}}}return}const w=W[wi];
  if(cool>0||reload>0)return;if(!ammo[wi])return doReload();
- ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45);flash.visible=true;gun.position.z=-.42;sc.updateMatrixWorld();
+ ammo[wi]--;cool=w.rate;bang(wi>1?.8:.45);flash.visible=true;weaponKick=Math.min(1.6,weaponKick+.72);sc.updateMatrixWorld();
  for(let i=0;i<w.p;i++){ray.setFromCamera({x:(R()-.5)*w.sp,y:(R()-.5)*w.sp},cam);
   const remoteList=[...remotePlayers.values()].filter(g=>g.visible);const hit=ray.intersectObjects([...walls,...foes,...remoteList],true)[0];if(!hit)continue;
   let o=hit.object;while(o&&!foes.includes(o)&&!remoteList.includes(o))o=o.parent;
   if(o&&remoteList.includes(o)){let targetId=null;for(const [rid,rg] of remotePlayers)if(rg===o){targetId=rid;break}if(targetId&&remoteTeams.get(targetId)!==localNetTeam)COC_LAN.send({type:'damage',target:targetId,amount:w.dmg*(hit.object.userData.head?3:1),team:localNetTeam});}
-  else if(o){o.userData.hp-=w.dmg*(hit.object.userData.head?3:1);$('x').style.background='#f33';setTimeout(()=>$('x').style.background='#3f8',90);
+  else if(o){o.userData.hp-=w.dmg*(hit.object.userData.head?3:1);o.userData.hitReact=.24;$('x').style.background='#f33';setTimeout(()=>$('x').style.background='#3f8',90);
    if(o.userData.hp<=0){if(gameMode==='team')createLoot(o.position.x,o.position.z,o.userData.weapon);kill(foes,o);score+=hit.object.userData.head?150:100;rewardKill()}}
   else{const s=box(.07,.07,.07,flashM,hit.point.x,hit.point.y,hit.point.z,sc);setTimeout(()=>sc.remove(s),120)}}
  pitch+=w.k;
@@ -654,7 +654,7 @@ function think(f,ally,dt){
   if(R()<accuracy){
    if(!best){hp-=ally?0:8;$('hurt').style.opacity=.4;}
    else{
-    best.userData.hp-=ally?24:20;
+    best.userData.hp-=ally?24:20;best.userData.hitReact=.2;
     if(best.userData.hp<=0){
      if(!ally)allyRespawns.push({x:best.position.x,z:best.position.z,at:t+4});
      if(gameMode==='team'&&ally)createLoot(best.position.x,best.position.z,best.userData.weapon);
@@ -665,11 +665,11 @@ function think(f,ally,dt){
   }
  }
 }
-let frames=0,since=0,jy=0,vy=0,eye=1.65,slide=0,sdx=0,sdz=0;
+let frames=0,since=0,jy=0,vy=0,eye=1.65,slide=0,sdx=0,sdz=0,weaponKick=0;
 function jump(){if(!jy){vy=5;slide=0}}
 function doSlide(){if(jy||slide>0)return;const s=Math.sin(yaw),c=Math.cos(yaw),m=Math.hypot(mx,my),x=m?mx/m:0,y=m?my/m:-1;sdx=x*c+y*s;sdz=-x*s+y*c;slide=.7}
 function animateSoldiers(dt){
- for(const f of [...allies,...foes]){const a=f.userData&&f.userData.anim;if(!a)continue;const dx=f.position.x-a.lastX,dz=f.position.z-a.lastZ,speed=Math.min(1,Math.hypot(dx,dz)/Math.max(dt,.001)/3);a.lastX=f.position.x;a.lastZ=f.position.z;a.amount+=(speed-a.amount)*Math.min(1,dt*9);a.phase+=dt*(5+speed*8);const swing=Math.sin(a.phase)*.62*a.amount;for(const l of a.legs)l.node.rotation.z=swing*l.side;for(const arm of a.arms)arm.node.rotation.z=-arm.side*.18-swing*arm.side*.7;}
+ for(const f of [...allies,...foes]){const a=f.userData&&f.userData.anim;if(!a)continue;const dx=f.position.x-a.lastX,dz=f.position.z-a.lastZ,speed=Math.min(1,Math.hypot(dx,dz)/Math.max(dt,.001)/3);a.lastX=f.position.x;a.lastZ=f.position.z;a.amount+=(speed-a.amount)*Math.min(1,dt*9);a.phase+=dt*(5+speed*8);const swing=Math.sin(a.phase)*.62*a.amount;const hit=f.userData.hitReact||0;if(hit>0)f.userData.hitReact=Math.max(0,hit-dt);f.rotation.z+=(hit>0?Math.sin(a.phase*2)*.16:0-f.rotation.z)*Math.min(1,dt*10);for(const l of a.legs)l.node.rotation.z=swing*l.side;for(const arm of a.arms)arm.node.rotation.z=-arm.side*.18-swing*arm.side*.7+(hit>0?arm.side*.28:0);}
 }
 function update(dt){
  if(gameMode==='battle-royale'&&brPhase==='plane'){planeX+=dt*90;if(plane)plane.position.x=planeX;cam.position.set(planeX-4,188,5);yaw=-Math.PI/2;pitch=-.62;$('planeInfo').textContent='مسیر مستقیم | '+fa(Math.max(0,Math.round(440-planeX)))+' متر تا انتها · برای پرش دکمه را بزن';if(planeX>=440)beginDrop();return}
@@ -690,7 +690,7 @@ function update(dt){
  if(slide>0){slide-=dt;const v=(5+slide*9)*dt;move(p,sdx*v,sdz*v)}else move(p,(mx*c+my*s)*5*dt,(-mx*s+my*c)*5*dt);
  vy-=14*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
  eye+=((slide>0?.85:1.65)-eye)*.25;p.y=battleHeight(p.x,p.z)+eye+jy+(jy||slide>0?0:Math.sin(t*10)*.04*Math.hypot(mx,my));
- gun.position.z+=(-.5-gun.position.z)*.2;gun.rotation.x=reload>0?-.7:0;
+ weaponKick=Math.max(0,weaponKick-dt*5.5);gun.position.z+=(-.5+weaponKick*.16-gun.position.z)*Math.min(1,dt*18);gun.rotation.x+=( (reload>0?-.7:weaponKick*.13)-gun.rotation.x)*Math.min(1,dt*16);
  aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if((gameMode==='battle-royale'&&brPhase==='ground')||gameMode==='team')updateLoot();if(knifeCooldown>0)knifeCooldown-=dt;
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
  $('hurt').style.opacity*=.9;
