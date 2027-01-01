@@ -344,7 +344,7 @@ function loadBattleMap(){
    if(q===3&&Math.hypot(x-cx,z-cz)<120)continue;
    const trunk=q===3?col('#58636b'):bark;
    const groundY=battleHeight(x,z);
-   mesh(new T.CylinderGeometry(1.4,2.1,12,7),trunk,x,groundY+6,z,world);
+   const trunkMesh=mesh(new T.CylinderGeometry(1.4,2.1,12,7),trunk,x,groundY+6,z,world);walls.push(trunkMesh);
    const crown=mesh(new T.IcosahedronGeometry(1,1),seasonMats[q],x,groundY+15,z,world);
    crown.scale.set(8+R()*7,10+R()*10,8+R()*7);
    // Tree trunks now block bullets/movement, creating real cover instead of decoration.
