@@ -4,11 +4,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:sans-
 canvas{display:block}
 div{text-shadow:0 1px 3px #000}
 /* Position only the actual full-screen/game HUD layers; nested lobby divs keep normal layout. */
-#hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire,#menu{position:fixed}
+#hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire,#vehicleBtn,#menu{position:fixed}
 #menu{inset:0;z-index:1000}
-#hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire,#grenade{pointer-events:none}
-#sw,#jump,#slide,#rel,#fire,#grenade{pointer-events:auto;touch-action:manipulation}
-#hudEditBar{display:none}body.hudEditing #sw,body.hudEditing #jump,body.hudEditing #slide,body.hudEditing #rel,body.hudEditing #fire,body.hudEditing #grenade,body.hudEditing #pick,body.hudEditing #slotHud,body.hudEditing #openChute,body.hudEditing #jumpPlane,body.hudEditing #x{pointer-events:auto!important;touch-action:none!important;z-index:2100!important;outline:2px dashed #f4c45e;outline-offset:3px;opacity:.94}body.hudEditing #pick{display:block!important}body.hudEditing #slotHud{display:block!important}body.hudEditing #openChute,body.hudEditing #jumpPlane{display:block!important}body.hudEditing #x{pointer-events:auto!important}body.hudEditing #joy{display:none!important}
+#hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire,#grenade,#vehicleBtn{pointer-events:none}
+#sw,#jump,#slide,#rel,#fire,#grenade,#vehicleBtn{pointer-events:auto;touch-action:manipulation}
+#hudEditBar{display:none}body.hudEditing #sw,body.hudEditing #jump,body.hudEditing #slide,body.hudEditing #rel,body.hudEditing #fire,body.hudEditing #grenade,body.hudEditing #vehicleBtn,body.hudEditing #pick,body.hudEditing #slotHud,body.hudEditing #openChute,body.hudEditing #jumpPlane,body.hudEditing #x{pointer-events:auto!important;touch-action:none!important;z-index:2100!important;outline:2px dashed #f4c45e;outline-offset:3px;opacity:.94}body.hudEditing #pick{display:block!important}body.hudEditing #slotHud{display:block!important}body.hudEditing #openChute,body.hudEditing #jumpPlane{display:block!important}body.hudEditing #x{pointer-events:auto!important}body.hudEditing #joy{display:none!important}
 #menu,#menu *{box-sizing:border-box}
 #menu .subPanel{pointer-events:auto}
 #menu .subPanel button,#menu .lobby button{pointer-events:auto;touch-action:manipulation}
@@ -195,7 +195,7 @@ button{font-size:22px;padding:10px 36px;border:0;border-radius:10px;background:#
 </style>
 <link rel="stylesheet" href="./fix.css">
 <div id="hudEditBar" style="display:none;position:fixed;z-index:2200;top:10px;left:10px;right:10px;padding:10px;background:#08131fee;border:1px solid #e9b84c;border-radius:12px;color:white;direction:rtl;display:none;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><b>ویرایش چیدمان کنترل‌ها</b><small>دکمه‌ها را بکش و جابه‌جا کن</small><button id="hudEditReset" style="min-width:90px">بازنشانی</button><button id="hudEditDone" style="min-width:90px">ذخیره و پایان</button></div><div id="hurt"></div><div id="x"></div><div id="hud"><span id="hp"></span><span id="sc"></span><span id="am"></span></div>
-<div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="grenade" class="btn" style="right:108px;bottom:40px;width:66px;height:66px;background:#b76b25aa;border-color:#ffd18a">نارنجک</div><div id="fire" class="btn">شلیک</div>
+<div id="fps" style="left:12px;top:44px;font:bold 15px monospace;background:#0008;padding:3px 8px;border-radius:6px;direction:ltr">FPS</div><div id="sw" class="btn" style="bottom:220px;width:58px;height:58px">تفنگ</div><div id="jump" class="btn" style="right:140px;bottom:34px;width:64px;height:64px">پرش</div><div id="slide" class="btn" style="right:140px;bottom:116px;width:64px;height:64px">سُر</div><div id="vehicleBtn" class="btn" style="right:220px;bottom:40px;width:76px;height:58px;display:none;border-radius:14px;background:#244d3ddd;border-color:#a8d6ad">سوار شو</div><div id="joy"></div><div id="rel" class="btn">خشاب</div><div id="grenade" class="btn" style="right:108px;bottom:40px;width:66px;height:66px;background:#b76b25aa;border-color:#ffd18a">نارنجک</div><div id="fire" class="btn">شلیک</div>
 <div id="menu" class="menuRoot"><div id="msg" role="status"></div>
  <section id="entryGate" class="entryGate"><div class="gateShade"></div><div class="gateBrand">CALL <em>OF</em> CRAFT</div><div class="gateSub">TACTICAL COMBAT EXPERIENCE</div><input id="firstPlayerName" class="firstPlayerName" maxlength="18" autocomplete="nickname" placeholder="نام اپراتور را وارد کن" aria-label="نام اپراتور"><button id="enterLobby" class="startGame">START GAME</button><small class="gateNameHint">نام بازیکن برای ساخت پروفایل محلی الزامی است</small><div class="gateFoot">MOBILE • PC • FPS</div></section>
  <section id="lobby" class="lobby" style="display:none">
@@ -282,7 +282,7 @@ const ground=tex('#9a8a6c',g=>{},20),
 brick=tex('#a0715a',g=>{g.fillStyle='#d8cbb8';for(let y=0;y<256;y+=32){g.fillRect(0,y,256,3);for(let x=y%64?32:0;x<256;x+=64)g.fillRect(x,y,3,32)}},2),
 wood=tex('#a97838',g=>{g.strokeStyle='#5a3a16';g.lineWidth=18;g.strokeRect(9,9,238,238);g.beginPath();g.moveTo(16,16);g.lineTo(240,240);g.stroke();g.lineWidth=2;for(let y=45;y<256;y+=42){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}},1),
 metal=tex('#3f6b73',g=>{for(let x=0;x<256;x+=24){g.fillStyle='#0004';g.fillRect(x,0,10,256)}},1);
-let solid=[],walls=[],world,destructible=[];
+let solid=[],walls=[],world,destructible=[];let vehicles=[],drivingVehicle=null,vehicleSpeed=0;
 function box(w,h,d,m,x,y,z,p=world){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 function block(w,h,d,m,x,z,y=0){const o=box(w,h,d,m,x,y+h/2,z);walls.push(o);destructible.push({mesh:o,hp:2,box:!y?[x-w/2,x+w/2,z-d/2,z+d/2]:null});if(!y)solid.push([x-w/2,x+w/2,z-d/2,z+d/2])}
 const col=(c,r=.7,m=0)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m,flatShading:false});
@@ -561,6 +561,7 @@ function soldier(x,z,ally){
  g.userData={anim:{legs,arms,phase:R()*Math.PI*2,lastX:x,lastZ:z,amount:0},hp:100,cool:.5+R(),side:R()<.5?1:-1,mf,ammo:ally?36:30,mag:ally?36:30,reload:0,coverUntil:0,operator:Math.floor(R()*6),team:ally?'blue':'red',weapon:ally?Math.floor(R()*4):Math.floor(R()*4)};
  (ally?allies:foes).push(g);
 }
+function makeVehicle(x,z,color){const g=new T.Group(),body=col('#385442',.7),glass=col('#263e49',.25,.3),rubber=col('#151719',1);body.color.setHex(color||0x385442);const part=(geo,mat,px,py,pz)=>{const o=new T.Mesh(geo,mat);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o};part(new T.BoxGeometry(2.15,.65,3.6),body,0,.85,0);part(new T.BoxGeometry(1.75,.72,1.65),body,0,1.48,-.15);part(new T.BoxGeometry(1.58,.5,1.5),glass,0,1.55,-.2);for(const xw of [-1,1])for(const zc of [-1.15,1.15]){const w=part(new T.CylinderGeometry(.43,.43,.25,12),rubber,xw,.48,zc);w.rotation.z=Math.PI/2}g.position.set(x,battleHeight(x,z),z);sc.add(g);vehicles.push({group:g,x,z})}function spawnVehicles(){vehicles.forEach(v=>sc.remove(v.group));vehicles=[];drivingVehicle=null;vehicleSpeed=0;[[75,-65,0x385442],[185,-145,0x6c4b32],[315,45,0x394a60],[-180,-160,0x555b42]].forEach(p=>makeVehicle(...p))}function toggleVehicle(){if(drivingVehicle){drivingVehicle=null;vehicleSpeed=0;$('vehicleBtn').textContent='سوار شو';return}let best=null,bd=5;for(const v of vehicles){const d=Math.hypot(v.x-cam.position.x,v.z-cam.position.z);if(d<bd){bd=d;best=v}}if(best){drivingVehicle=best;vehicleSpeed=0;$('vehicleBtn').textContent='پیاده شو'}}
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
 function put(cx,cz,r,ally){let x,z,n=0,lim=gameMode==='battle-royale'?490:31;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>lim||Math.abs(z)>lim)&&n++<200);soldier(x,z,ally);if(gameMode==='battle-royale'){const list=ally?allies:foes;if(list.length)list[list.length-1].position.y=battleHeight(x,z)}}
@@ -705,7 +706,7 @@ function update(dt){
  if(firing)shoot();
  const fov=firing&&W[wi].zoom?W[wi].zoom:72;if(Math.abs(cam.fov-fov)>.5){cam.fov+=(fov-cam.fov)*.2;cam.updateProjectionMatrix()}
  const s=Math.sin(yaw),c=Math.cos(yaw),p=cam.position;
- if(slide>0){slide-=dt;const v=(5+slide*9)*dt;move(p,sdx*v,sdz*v)}else move(p,(mx*c+my*s)*5*dt,(-mx*s+my*c)*5*dt);
+ if(drivingVehicle&&gameMode==='battle-royale'&&brPhase==='ground'){vehicleSpeed+=(my<0?1:my>0?-1:0)*dt*18;vehicleSpeed*=Math.pow(.965,dt*60);vehicleSpeed=Math.max(-8,Math.min(19,vehicleSpeed));yaw-=mx*dt*(.65+Math.abs(vehicleSpeed)*.035)*(vehicleSpeed<0?-1:1);const dx=-Math.sin(yaw)*vehicleSpeed*dt,dz=-Math.cos(yaw)*vehicleSpeed*dt;move(p,dx,dz);drivingVehicle.x=p.x+Math.sin(yaw)*1.5;drivingVehicle.z=p.z+Math.cos(yaw)*1.5;drivingVehicle.group.position.set(drivingVehicle.x,battleHeight(drivingVehicle.x,drivingVehicle.z),drivingVehicle.z);drivingVehicle.group.rotation.y=yaw;$('vehicleBtn').textContent='پیاده شو'}else if(slide>0){slide-=dt;const v=(5+slide*9)*dt;move(p,sdx*v,sdz*v)}else move(p,(mx*c+my*s)*5*dt,(-mx*s+my*c)*5*dt);
  vy-=14*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
  eye+=((slide>0?.85:1.65)-eye)*.25;p.y=battleHeight(p.x,p.z)+eye+jy+(jy||slide>0?0:Math.sin(t*10)*.04*Math.hypot(mx,my));
  weaponKick=Math.max(0,weaponKick-dt*5.5);gun.position.z+=(-.5+weaponKick*.16-gun.position.z)*Math.min(1,dt*18);gun.rotation.x+=( (reload>0?-.7:weaponKick*.13)-gun.rotation.x)*Math.min(1,dt*16);
@@ -723,7 +724,7 @@ function beginDrop(){if(brPhase!=='plane')return;brPhase='drop';dropVelocity=-1;
 function spawnBattleRoyale(){const mates=squadSize-1;for(let i=0;i<mates;i++)put(cam.position.x,cam.position.z,18,true);const enemies=99-mates;for(let i=0;i<enemies;i++){const a=R()*Math.PI*2,r=55+R()*365,x=Math.cos(a)*r,z=Math.sin(a)*r;soldier(x,z,false);if(foes.length)foes[foes.length-1].position.y=battleHeight(x,z)}for(let i=0;i<90;i++){const a=R()*Math.PI*2,r=35+R()*390;createLoot(Math.cos(a)*r,Math.sin(a)*r,Math.floor(R()*4))}$('slotHud').style.display='block';$('slotText').textContent='کلت | اسلحه دوم: خالی';hud()}
 function startBattle(n){networkMode=false;COC_LAN.close();squadSize=n;$('modePanel').style.display='none';$('squadPanel').style.display='none';start(0)}
 function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly][type];const base=mesh(new T.BoxGeometry(.65,.13,.18),mat,0,.28,0,g);base.rotation.y=R()*Math.PI;const barrel=mesh(new T.CylinderGeometry(.035,.035,.65,8),steel,0,.32,-.38,g);barrel.rotation.x=Math.PI/2;g.position.set(x,battleHeight(x,z)+.05,z);sc.add(g);loot.push({group:g,type,x,z})}
-function updateLoot(){let best=null,bd=2.8;for(const q of loot){const d=Math.hypot(q.x-cam.position.x,q.z-cam.position.z);if(d<bd){bd=d;best=q}}lootTarget=best;$('pick').style.display=best?'block':'none';if(best)$('pick').textContent='برداشتن '+W[best.type].n}
+function updateLoot(){let best=null,bd=2.8;for(const q of loot){const d=Math.hypot(q.x-cam.position.x,q.z-cam.position.z);if(d<bd){bd=d;best=q}}lootTarget=best;$('pick').style.display=best?'block':'none';if(best)$('pick').textContent='برداشتن '+W[best.type].n;const near=gameMode==='battle-royale'&&brPhase==='ground'&&(!!drivingVehicle||vehicles.some(v=>Math.hypot(v.x-cam.position.x,v.z-cam.position.z)<5));$('vehicleBtn').style.display=near?'block':'none';if(near&&!drivingVehicle)$('vehicleBtn').textContent='سوار شو'}
 function pickLoot(){if(!lootTarget)return;const type=lootTarget.type;const inv=gameMode==='battle-royale'?inventory:teamInventory;let slot=gameMode==='team'?0:(inv[0]===null?0:inv[1]===null?1:1);inv[slot]=type;ammo[type]=W[type].mag;if(gameMode==='battle-royale'||gameMode==='team')equip(type);sc.remove(lootTarget.group);loot=loot.filter(q=>q!==lootTarget);lootTarget=null;$('pick').style.display='none';updateSlotText()}
 function switchSlot(){if(gameMode==='team'){if(activeSlot===2)equip(teamInventory[0]);else equipKnife();return}const inv=inventory;for(let n=1;n<=3;n++){const candidate=(activeSlot+n)%3;if(candidate===2){equipKnife();return}if(inv[candidate]!==null){equip(inv[candidate]);return}}}
 function requestLandscape(){
@@ -739,7 +740,7 @@ async function start(m){try{
  jy=vy=slide=0;eye=1.65;hp=100;ammo=W.map(w=>w.mag);score=0;wave=0;yaw=.6;pitch=0;mx=my=0;inventory=[4,null];teamInventory=[loadout.teamGun];activeSlot=0;knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];if(gameMode==='battle-royale')equip(4);else equip(loadout.teamGun);$('slotHud').style.display='block';updateSlotText();
  $('msg').textContent=gameMode==='team'?'در حال بارگذاری نقشه مولتی‌پلیر...':'در حال آماده‌سازی...';
  if(gameMode==='team')await loadMultiplayerMap();else loadBattleMap();
- if(gameMode==='battle-royale'){startPlane();$('menu').style.display='none';return}
+ if(gameMode==='battle-royale'){spawnVehicles();startPlane();$('menu').style.display='none';return}
  cam.position.set(0,1.65,0);
  if(!free(cam.position.x,cam.position.z,1)){
   let found=false;
@@ -773,7 +774,7 @@ $('wheelOpen').onclick=()=>{showPanel('wheelPanel');$('wheelPrize').textContent=
 $('preparePanel').querySelectorAll('select').forEach(()=>{});$('loadoutOpen').onclick=()=>{const isBR=gameMode==='battle-royale';$('teamLoadout').style.display=isBR?'none':'block';$('brLoadout').style.display=isBR?'block':'none';$('playerSkin').value=loadout.skin;$('teamGun').value=loadout.teamGun;$('knifeSkin').value=loadout.knife;$('chuteSkin').value=loadout.chute;showPanel('preparePanel')};
 $('loadoutClose').onclick=()=>{loadout={skin:+$('playerSkin').value,teamGun:+$('teamGun').value,knife:+$('knifeSkin').value,chute:+$('chuteSkin').value};localStorage.setItem('cocLoadout',JSON.stringify(loadout));teamInventory=[loadout.teamGun];knifeBlade.material=[steel,brass,poly][loadout.knife];knifeHandle.material=[gwood,brass,poly][loadout.knife];applyPlayerSkin();if(typeof applyLobbySkin==='function')applyLobbySkin();backLobby()};
 $('settingsOpen').onclick=()=>{showPanel('settingsPanel');$('sens').value=Math.round(lookSensitivity*1000);$('hudToggle').checked=showHUD};$('sens').oninput=e=>lookSensitivity=Number(e.target.value)/1000;$('hudToggle').onchange=e=>{showHUD=e.target.checked;document.body.classList.toggle('noHud',!showHUD)};
-const HUD_LAYOUT_IDS=['sw','jump','slide','rel','fire','grenade','pick','slotHud','openChute','jumpPlane','x'];
+const HUD_LAYOUT_IDS=['sw','jump','slide','rel','fire','grenade','vehicleBtn','pick','slotHud','openChute','jumpPlane','x'];
 let hudEditReturn='settingsPanel',hudSaved={};try{hudSaved=JSON.parse(localStorage.getItem('cocHudLayout')||'{}')||{}}catch(e){hudSaved={}}
 function applyHudLayout(){HUD_LAYOUT_IDS.forEach(id=>{const el=$(id),p=hudSaved[id];if(!el||!p)return;el.style.left=(p.x*innerWidth)+'px';el.style.top=(p.y*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none'})}
 function storeHudLayout(){HUD_LAYOUT_IDS.forEach(id=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();if(r.width&&r.height)hudSaved[id]={x:Math.max(0,Math.min(1,r.left/innerWidth)),y:Math.max(0,Math.min(1,r.top/innerHeight))}});localStorage.setItem('cocHudLayout',JSON.stringify(hudSaved))}
@@ -793,7 +794,7 @@ addEventListener('pointerdown',e=>{if(!run)return;const id=e.target.id;
  if(id==='rel')return doReload();
  if(id==='jump')return jump();if(id==='slide')return doSlide();
  if(id==='sw')return switchSlot();
- if(id==='pick')return pickLoot();if(id==='grenade')return throwGrenade();
+ if(id==='pick')return pickLoot();if(id==='grenade')return throwGrenade();if(id==='vehicleBtn')return toggleVehicle();
  const k=id==='fire'?'fire':e.clientX<innerWidth/2?'move':'look';
  P[e.pointerId]={k,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
  if(k==='fire')firing=true;
