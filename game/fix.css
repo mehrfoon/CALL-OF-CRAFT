@@ -26,3 +26,6 @@ body.noHud #hud,body.noHud #fps,body.noHud #x{display:none}
 #cameraBtn{right:28px;bottom:calc(4vmin + var(--fire) + 18vmin);width:58px;height:58px}
 #aimFire{right:calc(28px + 66px);bottom:calc(4vmin + var(--fire) + 18vmin);width:62px;height:62px}
 #sw{width:46px!important;height:46px!important;min-width:46px;border-radius:50%!important;font-size:11px!important;padding:0!important}
+/* HUD editor must override the !important fixed anchors above, so every glass/touch control can move on both axes. */
+body.hudEditing #fire,body.hudEditing #rel,body.hudEditing #sw,body.hudEditing #jump,body.hudEditing #slide,body.hudEditing #grenade,body.hudEditing #vehicleBtn,body.hudEditing #cameraBtn,body.hudEditing #aimFire,body.hudEditing #pick,body.hudEditing #slotHud,body.hudEditing #openChute,body.hudEditing #jumpPlane,body.hudEditing #x{position:fixed!important;pointer-events:auto!important;touch-action:none!important;z-index:2100!important;}
+body.hudEditing #joy{display:block!important;pointer-events:auto!important;touch-action:none!important;z-index:2100!important;width:100px;height:100px;border:2px dashed #f4c45e;background:#ffffff18;border-radius:50%;}
