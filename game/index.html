@@ -311,6 +311,20 @@ function buildOutpost(cx,cz,w,d,wallMat,floorMat,roofMat){
 }
 function tree(x,z){walls.push(cyl(.35,3.2,bark,x,1.6,z,world));solid.push([x-.35,x+.35,z-.35,z+.35]);
  for(let i=0;i<7;i++){const l=mesh(leafG,leaf[i%3],x+R()*2.4-1.2,3.2+R()*1.8,z+R()*2.4-1.2,world);l.scale.setScalar(.7+R()*.7);l.rotation.set(R()*3,R()*3,0)}}
+function battleHeight(x,z){
+ const peak=(cx,cz,h,r)=>h*Math.exp(-((x-cx)*(x-cx)+(z-cz)*(z-cz))/(2*r*r));
+ return peak(125,125,42,68)+peak(265,265,68,88)+peak(410,405,52,72)+peak(330,180,22,58);
+}
+function buildBattleTerrain(){
+ const geo=new T.BufferGeometry(),pos=[],idx=[],steps=76,size=500;
+ for(let iz=0;iz<=steps;iz++)for(let ix=0;ix<=steps;ix++){
+  const x=40+size*ix/steps,z=40+size*iz/steps;
+  pos.push(x,battleHeight(x,z)-.7,z);
+  if(ix<steps&&iz<steps){const a=iz*(steps+1)+ix,b=a+1,c=a+steps+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const mat=col('#687b72',.98);mat.side=T.DoubleSide;const terrain=new T.Mesh(geo,mat);terrain.receiveShadow=true;world.add(terrain);
+}
 function loadBattleMap(){
  if(world)sc.remove(world);world=new T.Group();sc.add(world);solid=[];walls=[];
  const half=520,zone=260;
@@ -332,14 +346,27 @@ function loadBattleMap(){
    mesh(new T.CylinderGeometry(1.4,2.1,12,7),trunk,x,6,z,world);
    const crown=mesh(new T.IcosahedronGeometry(1,1),seasonMats[q],x,15,z,world);
    crown.scale.set(8+R()*7,10+R()*10,8+R()*7);
+   // Tree trunks now block bullets/movement, creating real cover instead of decoration.
+   solid.push([x-1.35,x+1.35,z-1.35,z+1.35]);
   }
  }
- // Large mountain chain and snowy peaks in the winter quarter.
- for(let i=0;i<34;i++){
-  const x=70+R()*390,z=70+R()*390,h=55+R()*115,r=35+R()*55;
-  const mountain=mesh(new T.ConeGeometry(r,h,7),col(i%3?'#687b82':'#e4edf1',1),x,h/2-0.1,z,world);
-  mountain.rotation.y=R()*Math.PI;
-  if(i%2===0){const cap=mesh(new T.ConeGeometry(r*.48,h*.32,7),col('#f4f7fa',1),x,h*.82,z,world);cap.rotation.y=mountain.rotation.y}
+ // Broad, continuous mountain slopes: the player can climb these instead of hitting floating cones.
+ buildBattleTerrain();
+ // Snow caps and rocky ridges mark the tallest peaks without blocking movement.
+ for(const [x,z,h,r] of [[125,125,42,68],[265,265,68,88],[410,405,52,72]]){
+  const cap=mesh(new T.ConeGeometry(r*.28,h*.24,9),col('#e4edf1',1),x,battleHeight(x,z)+h*.11,z,world);cap.rotation.y=.4;
+ }
+ // Enterable houses and small compounds spread across the island.
+ buildOutpost(-320,-235,18,15,brick,spring,metal);
+ buildOutpost(300,-330,16,14,brick,summer,metal);
+ buildOutpost(-355,315,20,16,brick,autumn,metal);
+ buildOutpost(345,325,18,15,brick,winter,metal);
+ buildOutpost(-80,365,14,13,metal,spring,brick);
+ // Ruined buildings: broken walls, exposed rooms and low rubble for cover.
+ for(const [cx,cz,wallMat] of [[-190,80,brick],[185,-120,metal],[35,390,brick]]){
+  block(13,2.2,.65,wallMat,cx,cz-6.5);block(.65,3.4,13,wallMat,cx-6.5,cz);
+  block(5,1.5,.55,wallMat,cx+4,cz+6.5);block(.55,1.1,5,wallMat,cx+6.5,cz-3);
+  block(2.5,.55,1.5,rock,cx-2,cz+1);block(1.7,.4,1.2,rock,cx+2,cz-2);
  }
  // A broad river/lake cuts through the center of the island.
  const water=col('#2d8fa8',.24,.25);
@@ -521,7 +548,7 @@ function soldier(x,z,ally){
 }
 const free=(x,z,r=.4)=>!solid.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 function move(p,dx,dz){if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz}
-function put(cx,cz,r,ally){let x,z,n=0,lim=gameMode==='battle-royale'?490:31;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>lim||Math.abs(z)>lim)&&n++<200);soldier(x,z,ally)}
+function put(cx,cz,r,ally){let x,z,n=0,lim=gameMode==='battle-royale'?490:31;do{x=cx+R()*r*2-r;z=cz+R()*r*2-r}while((!free(x,z,.8)||Math.abs(x)>lim||Math.abs(z)>lim)&&n++<200);soldier(x,z,ally);if(gameMode==='battle-royale'){const list=ally?allies:foes;if(list.length)list[list.length-1].position.y=battleHeight(x,z)}}
 function spawn(){
  wave++;
  if(gameMode==='battle-royale'||networkMode)return;
@@ -591,6 +618,7 @@ function think(f,ally,dt){
  if(d<19){mx+=(-dz/d)*u.side*.72;mz+=(dx/d)*u.side*.72;}
  const ox=f.position.x,oz=f.position.z,step=2.25*dt;
  move(f.position,mx*step,mz*step);
+ if(gameMode==='battle-royale')f.position.y=battleHeight(f.position.x,f.position.z);
  if(Math.hypot(f.position.x-ox,f.position.z-oz)<step*.18){
   u.side*=-1;
   move(f.position,(-dz/d)*u.side*step,(dx/d)*u.side*step);
@@ -627,7 +655,15 @@ function jump(){if(!jy){vy=5;slide=0}}
 function doSlide(){if(jy||slide>0)return;const s=Math.sin(yaw),c=Math.cos(yaw),m=Math.hypot(mx,my),x=m?mx/m:0,y=m?my/m:-1;sdx=x*c+y*s;sdz=-x*s+y*c;slide=.7}
 function update(dt){
  if(gameMode==='battle-royale'&&brPhase==='plane'){planeX+=dt*90;if(plane)plane.position.x=planeX;cam.position.set(planeX-4,188,5);yaw=-Math.PI/2;pitch=-.62;$('planeInfo').textContent='مسیر مستقیم | '+fa(Math.max(0,Math.round(440-planeX)))+' متر تا انتها · برای پرش دکمه را بزن';if(planeX>=440)beginDrop();return}
- if(gameMode==='battle-royale'&&brPhase==='drop'){dropVelocity-=(chuteOpen?2.2:16)*dt;if(chuteOpen)dropVelocity=Math.max(dropVelocity,-5.2);cam.position.y+=dropVelocity*dt;if(cam.position.y<=1.65){cam.position.y=1.65;$('openChute').style.display='none';chuteGroup.visible=false;if(!chuteOpen){hp=0;run=false;$('msg').textContent='به زمین برخورد کردی؛ چون چتر را باز نکردی حذف شدی.'}else{brPhase='ground';spawnBattleRoyale()}}}
+ if(gameMode==='battle-royale'&&brPhase==='drop'){
+  dropVelocity-=(chuteOpen?2.2:16)*dt;if(chuteOpen)dropVelocity=Math.max(dropVelocity,-5.2);cam.position.y+=dropVelocity*dt;
+  const floor=battleHeight(cam.position.x,cam.position.z)+1.65;
+  if(cam.position.y<=floor){cam.position.y=floor;$('openChute').style.display='none';chuteGroup.visible=false;
+   if(!chuteOpen){hp=0;run=false;$('msg').textContent='به زمین برخورد کردی؛ چون چتر را باز نکردی حذف شدی.'}
+   else{brPhase='ground';spawnBattleRoyale()}
+  }
+  return;
+ }
  cool-=dt;t+=dt;if(cool<W[wi].rate-.04)flash.visible=false;
  if(reload>0){reload-=dt;if(reload<=0)ammo[wi]=W[wi].mag}
  if(firing)shoot();
@@ -635,7 +671,7 @@ function update(dt){
  const s=Math.sin(yaw),c=Math.cos(yaw),p=cam.position;
  if(slide>0){slide-=dt;const v=(5+slide*9)*dt;move(p,sdx*v,sdz*v)}else move(p,(mx*c+my*s)*5*dt,(-mx*s+my*c)*5*dt);
  vy-=14*dt;jy=Math.max(0,jy+vy*dt);if(!jy)vy=0;
- eye+=((slide>0?.85:1.65)-eye)*.25;p.y=eye+jy+(jy||slide>0?0:Math.sin(t*10)*.04*Math.hypot(mx,my));
+ eye+=((slide>0?.85:1.65)-eye)*.25;p.y=battleHeight(p.x,p.z)+eye+jy+(jy||slide>0?0:Math.sin(t*10)*.04*Math.hypot(mx,my));
  gun.position.z+=(-.5-gun.position.z)*.2;gun.rotation.x=reload>0?-.7:0;
  aiClock+=dt;if(aiClock>=.22){const step=aiClock;aiClock=0;for(const f of[...allies])if(allies.includes(f))think(f,true,step);for(const f of[...foes])if(foes.includes(f))think(f,false,step)}if((gameMode==='battle-royale'&&brPhase==='ground')||gameMode==='team')updateLoot();if(knifeCooldown>0)knifeCooldown-=dt;
  for(let i=allyRespawns.length-1;i>=0;i--){const r=allyRespawns[i];if(t>=r.at){put(cam.position.x,cam.position.z,7,true);allyRespawns.splice(i,1)}}
@@ -650,7 +686,7 @@ function startPlane(){brPhase='plane';planeX=-440;plane=makePlane();plane.positi
 function beginDrop(){if(brPhase!=='plane')return;brPhase='drop';dropVelocity=-1;chuteOpen=false;chuteGroup.visible=false;chuteM.color.setHex([0x2877c7,0xc43b36,0xd9a52b,0x586b45][loadout.chute]||0x2877c7);$('openChute').style.display='block';$('planeHud').style.display='none';if(plane){sc.remove(plane);plane=null}}
 function spawnBattleRoyale(){const mates=squadSize-1;for(let i=0;i<mates;i++)put(cam.position.x,cam.position.z,18,true);const enemies=99-mates;for(let i=0;i<enemies;i++){const a=R()*Math.PI*2,r=55+R()*365;soldier(Math.cos(a)*r,Math.sin(a)*r,false)}for(let i=0;i<90;i++){const a=R()*Math.PI*2,r=35+R()*390;createLoot(Math.cos(a)*r,Math.sin(a)*r,Math.floor(R()*4))}$('slotHud').style.display='block';$('slotText').textContent='کلت | اسلحه دوم: خالی';hud()}
 function startBattle(n){networkMode=false;COC_LAN.close();squadSize=n;$('modePanel').style.display='none';$('squadPanel').style.display='none';start(0)}
-function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly][type];const base=mesh(new T.BoxGeometry(.65,.13,.18),mat,0,.28,0,g);base.rotation.y=R()*Math.PI;const barrel=mesh(new T.CylinderGeometry(.035,.035,.65,8),steel,0,.32,-.38,g);barrel.rotation.x=Math.PI/2;g.position.set(x,.05,z);sc.add(g);loot.push({group:g,type,x,z})}
+function createLoot(x,z,type){const g=new T.Group(),mat=[gwood,steel,brass,poly][type];const base=mesh(new T.BoxGeometry(.65,.13,.18),mat,0,.28,0,g);base.rotation.y=R()*Math.PI;const barrel=mesh(new T.CylinderGeometry(.035,.035,.65,8),steel,0,.32,-.38,g);barrel.rotation.x=Math.PI/2;g.position.set(x,battleHeight(x,z)+.05,z);sc.add(g);loot.push({group:g,type,x,z})}
 function updateLoot(){let best=null,bd=2.8;for(const q of loot){const d=Math.hypot(q.x-cam.position.x,q.z-cam.position.z);if(d<bd){bd=d;best=q}}lootTarget=best;$('pick').style.display=best?'block':'none';if(best)$('pick').textContent='برداشتن '+W[best.type].n}
 function pickLoot(){if(!lootTarget)return;const type=lootTarget.type;const inv=gameMode==='battle-royale'?inventory:teamInventory;let slot=gameMode==='team'?0:(inv[0]===null?0:inv[1]===null?1:1);inv[slot]=type;ammo[type]=W[type].mag;if(gameMode==='battle-royale'||gameMode==='team')equip(type);sc.remove(lootTarget.group);loot=loot.filter(q=>q!==lootTarget);lootTarget=null;$('pick').style.display='none';updateSlotText()}
 function switchSlot(){if(gameMode==='team'){if(activeSlot===2)equip(teamInventory[0]);else equipKnife();return}const inv=inventory;for(let n=1;n<=3;n++){const candidate=(activeSlot+n)%3;if(candidate===2){equipKnife();return}if(inv[candidate]!==null){equip(inv[candidate]);return}}}
