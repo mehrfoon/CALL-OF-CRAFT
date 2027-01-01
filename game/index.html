@@ -2,7 +2,15 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:sans-serif;color:#fff;user-select:none;touch-action:none}
 canvas{display:block}
-div{position:fixed;text-shadow:0 1px 3px #000}
+div{text-shadow:0 1px 3px #000}
+/* Position only the actual full-screen/game HUD layers; nested lobby divs keep normal layout. */
+#hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire,#menu{position:fixed}
+#menu{inset:0;z-index:1000}
+#hurt,#x,#hud,#fps,#sw,#jump,#slide,#joy,#rel,#fire{pointer-events:none}
+#sw,#jump,#slide,#rel,#fire{pointer-events:auto;touch-action:manipulation}
+#menu,#menu *{box-sizing:border-box}
+#menu .subPanel{pointer-events:auto}
+#menu .subPanel button,#menu .lobby button{pointer-events:auto;touch-action:manipulation}
 #hud{top:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:18px;pointer-events:none}
 #x{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:3px;background:#3f8;pointer-events:none}
 .btn{right:28px;border-radius:50%;background:#fff3;border:2px solid #fff8;display:flex;align-items:center;justify-content:center}
